@@ -1,0 +1,21 @@
+{
+  "name": "touchline",
+  "version": "0.2.0",
+  "description": "Multilingual voice concussion check and 72-hour family follow-up phone line for youth football coaches. Never says a child is fine.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "build:static": "node scripts/build-static.js",
+    "pretest": "npm run build:static",
+    "test": "node --test test/*.test.js",
+    "eval": "node scripts/eval.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0"
+  }
+}
