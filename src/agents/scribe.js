@@ -145,7 +145,8 @@ export function createScribeAgent({
         'Synthetic demo team data — no real children or phone numbers.',
       ],
     });
-    // Restore exact headHash after sanitizeDeep just in case
+    // Restore non-phone identifiers after sanitizeDeep
+    record.recordId = recordId;
     record.seal.headHash = verify.headHash || bus.headHash;
     latestRecord = record;
     return record;

@@ -73,6 +73,8 @@ test('29. Scribe doctor record contains every question, exact words, seal check,
   s.hangup('done_early');
 
   const rec = s.scribe.getRecord();
+  assert.match(rec.recordId, /^TL-\d{4}-\d{4}$/);
+  assert.ok(!rec.recordId.includes('PHONE_REDACTED'));
   const serialized = JSON.stringify(rec);
   assert.ok(!serialized.includes('98450 12345'));
   assert.ok(!serialized.includes('+91 98450 12345'));

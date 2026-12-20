@@ -15,10 +15,10 @@
   <text x="396" y="168" fill="#ffffff" font-family="system-ui,sans-serif" font-size="15">2. “correct” needs heard words</text>
   <text x="396" y="196" fill="#ffffff" font-family="system-ui,sans-serif" font-size="15">   matching coach/fixture fact</text>
 
-  <text x="664" y="158" fill="#c6f432" font-family="system-ui,sans-serif" font-size="28" font-weight="700">→</text>
+  <text x="656" y="158" fill="#c6f432" font-family="system-ui,sans-serif" font-size="28" font-weight="700">→</text>
 
-  <rect x="708" y="72" width="204" height="156" rx="12" fill="#210d0b" stroke="#ff4d42"/>
-  <text x="730" y="108" fill="#ff8f87" font-family="ui-monospace,monospace" font-size="13">OVERRULED</text>
-  <text x="730" y="144" fill="#ffffff" font-family="system-ui,sans-serif" font-size="22" font-weight="800">TAKE THEM OFF</text>
-  <text x="730" y="178" fill="#ffb8b2" font-family="ui-monospace,monospace" font-size="13">0 unsafe clears</text>
+  <rect x="692" y="72" width="224" height="156" rx="12" fill="#210d0b" stroke="#ff4d42"/>
+  <text x="716" y="108" fill="#ff8f87" font-family="ui-monospace,monospace" font-size="13">OVERRULED</text>
+  <text x="716" y="144" fill="#ffffff" font-family="system-ui,sans-serif" font-size="20" font-weight="800">TAKE THEM OFF</text>
+  <text x="716" y="178" fill="#ffb8b2" font-family="ui-monospace,monospace" font-size="13">0 unsafe clears</text>
 </svg>

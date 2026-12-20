@@ -3361,6 +3361,7 @@
           "Synthetic demo team data \u2014 no real children or phone numbers."
         ]
       });
+      record.recordId = recordId;
       record.seal.headHash = verify.headHash || bus.headHash;
       latestRecord = record;
       return record;

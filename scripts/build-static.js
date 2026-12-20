@@ -55,7 +55,7 @@ async function build() {
   if (builtJs.includes('node:crypto')) {
     throw new Error('Static bundle must not reference node:crypto');
   }
-  console.log(`Built static bundle -> dist/app.js (${builtJs.length} bytes)`);
+  console.log(`Built static bundle -> dist/app.js (${Buffer.byteLength(builtJs, 'utf8')} bytes)`);
 }
 
 build().catch((err) => {
