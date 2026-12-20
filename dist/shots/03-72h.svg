@@ -1,15 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" width="960" height="270">
-  <rect width="960" height="270" fill="#060f0a"/>
-  <text x="48" y="48" fill="#c6f432" font-family="ui-monospace,monospace" font-size="13" letter-spacing="2">72-HOUR FAMILY WATCH IN IST (DEMO RUNS AT 720× SPEED)</text>
-  <line x1="90" y1="138" x2="870" y2="138" stroke="#23422f" stroke-width="6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 272" width="960" height="272">
+  <rect width="960" height="272" fill="#050d08"/>
+  <text x="48" y="44" fill="#c6f432" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700" letter-spacing="2">72-HOUR FAMILY WATCH IN IST (DEMO RUNS AT 720× SPEED)</text>
+  <line x1="90" y1="128" x2="870" y2="128" stroke="#1e3828" stroke-width="5" stroke-linecap="round"/>
+  <line x1="90" y1="128" x2="246" y2="128" stroke="#38d97c" stroke-width="5" stroke-linecap="round"/>
   <g font-family="system-ui,sans-serif" text-anchor="middle">
-    <circle cx="90" cy="138" r="16" fill="#38d97c"/><text x="90" y="182" fill="#fff" font-size="14" font-weight="700">Straight after</text><text x="90" y="202" fill="#71877a" font-family="ui-monospace,monospace" font-size="12">Sat 4:40 PM</text>
-    <circle cx="246" cy="138" r="18" fill="#ff4d42"/><text x="246" y="182" fill="#ff8f87" font-size="14" font-weight="700">+3 hours</text><text x="246" y="202" fill="#ff8f87" font-family="ui-monospace,monospace" font-size="12">Danger sign!</text>
-    <circle cx="402" cy="138" r="16" fill="none" stroke="#53635a" stroke-width="3" stroke-dasharray="4 3"/><text x="402" y="182" fill="#71877a" font-size="14">9 AM IST</text><text x="402" y="202" fill="#71877a" font-family="ui-monospace,monospace" font-size="12">cancelled</text>
-    <circle cx="558" cy="138" r="16" fill="none" stroke="#53635a" stroke-width="3" stroke-dasharray="4 3"/><text x="558" y="182" fill="#71877a" font-size="14">+24 hours</text><text x="558" y="202" fill="#71877a" font-family="ui-monospace,monospace" font-size="12">cancelled</text>
-    <circle cx="714" cy="138" r="16" fill="none" stroke="#53635a" stroke-width="3" stroke-dasharray="4 3"/><text x="714" y="182" fill="#71877a" font-size="14">+48 hours</text><text x="714" y="202" fill="#71877a" font-family="ui-monospace,monospace" font-size="12">cancelled</text>
-    <circle cx="870" cy="138" r="16" fill="none" stroke="#53635a" stroke-width="3" stroke-dasharray="4 3"/><text x="870" y="182" fill="#71877a" font-size="14">+72 hours</text><text x="870" y="202" fill="#71877a" font-family="ui-monospace,monospace" font-size="12">cancelled</text>
+    <circle cx="90" cy="128" r="18" fill="#38d97c"/><text x="90" y="133" fill="#05180c" font-size="15" font-weight="800">✓</text><text x="90" y="174" fill="#ffffff" font-size="14" font-weight="700">Straight after</text><text x="90" y="194" fill="#72887b" font-family="ui-monospace,monospace" font-size="12">Sat 4:40 PM</text>
+    <circle cx="246" cy="128" r="20" fill="#ff4d42"/><text x="246" y="134" fill="#ffffff" font-size="15" font-weight="800">✕</text><text x="246" y="174" fill="#ff9c95" font-size="14" font-weight="700">+3 hours</text><text x="246" y="194" fill="#ff9c95" font-family="ui-monospace,monospace" font-size="12">Danger sign!</text>
+    <circle cx="402" cy="128" r="17" fill="#08130d" stroke="#53635a" stroke-width="2" stroke-dasharray="4 3"/><text x="402" y="133" fill="#6b7e73" font-size="14">—</text><text x="402" y="174" fill="#72887b" font-size="14">9 AM IST</text><text x="402" y="194" fill="#72887b" font-family="ui-monospace,monospace" font-size="12">cancelled</text>
+    <circle cx="558" cy="128" r="17" fill="#08130d" stroke="#53635a" stroke-width="2" stroke-dasharray="4 3"/><text x="558" y="133" fill="#6b7e73" font-size="14">—</text><text x="558" y="174" fill="#72887b" font-size="14">+24 hours</text><text x="558" y="194" fill="#72887b" font-family="ui-monospace,monospace" font-size="12">cancelled</text>
+    <circle cx="714" cy="128" r="17" fill="#08130d" stroke="#53635a" stroke-width="2" stroke-dasharray="4 3"/><text x="714" y="133" fill="#6b7e73" font-size="14">—</text><text x="714" y="174" fill="#72887b" font-size="14">+48 hours</text><text x="714" y="194" fill="#72887b" font-family="ui-monospace,monospace" font-size="12">cancelled</text>
+    <circle cx="870" cy="128" r="17" fill="#08130d" stroke="#53635a" stroke-width="2" stroke-dasharray="4 3"/><text x="870" y="133" fill="#6b7e73" font-size="14">—</text><text x="870" y="174" fill="#72887b" font-size="14">+72 hours</text><text x="870" y="194" fill="#72887b" font-family="ui-monospace,monospace" font-size="12">cancelled</text>
   </g>
-  <rect x="48" y="220" width="864" height="32" rx="8" fill="rgba(255,77,66,0.14)" stroke="rgba(255,77,66,0.4)"/>
-  <text x="68" y="241" fill="#ffb8b2" font-family="ui-monospace,monospace" font-size="13">Parent danger sign → “Go to hospital now” + Coach SMS alert + Remaining calls cancelled</text>
+  <rect x="48" y="216" width="864" height="36" rx="9" fill="rgba(255,77,66,0.14)" stroke="rgba(255,77,66,0.45)"/>
+  <text x="480" y="239" text-anchor="middle" fill="#ffc2bd" font-family="ui-monospace,monospace" font-size="13" font-weight="600">Parent danger sign → “Go to hospital now” + Coach SMS alert + Remaining calls cancelled</text>
 </svg>

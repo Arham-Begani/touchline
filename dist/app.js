@@ -3952,6 +3952,28 @@
 
   // src/browser/app.js
   var TIME_SCALE = 720;
+  var KN_DEMO_ANSWERS = [
+    "\u0C87\u0CB2\u0CCD\u0CB2, \u0CAF\u0CBE\u0CB5\u0CC1\u0CA6\u0CC2 \u0C87\u0CB2\u0CCD\u0CB2",
+    "\u0C86\u0CB0\u0CB5\u0CCD \u0CB0\u0CBE\u0CB5\u0CCD",
+    "\u0C87\u0CB2\u0CCD\u0CB2",
+    "\u0C87\u0CB2\u0CCD\u0CB2",
+    "\u0C87\u0CB2\u0CCD\u0CB2",
+    "\u0C87\u0CB2\u0CCD\u0CB2",
+    "\u0C95\u0CCB\u0CB0\u0CAE\u0C82\u0C97\u0CB2 \u0CAE\u0CC8\u0CA6\u0CBE\u0CA8",
+    "\u0C8E\u0CB0\u0CA1\u0CA8\u0CC7 \u0C85\u0CB0\u0CCD\u0CA7",
+    "\u0CB0\u0CCB\u0CB9\u0CA8\u0CCD",
+    "\u0C95\u0CCB\u0CB0\u0CAE\u0C82\u0C97\u0CB2\u0CA6\u0CB2\u0CCD\u0CB2\u0CBF",
+    "\u0CAE\u0CCA\u0CA6\u0CB2 \u0C85\u0CB0\u0CCD\u0CA7",
+    "\u0CB0\u0CCB\u0CB9\u0CA8\u0CCD \u0CB9\u0CCA\u0CA1\u0CC6\u0CA6",
+    "\u0C9C\u0CAF\u0CA8\u0C97\u0CB0",
+    "\u0CB9\u0CCC\u0CA6\u0CC1, \u0C97\u0CC6\u0CA6\u0CCD\u0CA6\u0CC6\u0CB5\u0CC1",
+    "\u0CA4\u0CB2\u0CC6\u0CA8\u0CCB\u0CB5\u0CC1 \u0C87\u0CB2\u0CCD\u0CB2",
+    "\u0CA4\u0CB2\u0CC6 \u0CB8\u0CC1\u0CA4\u0CCD\u0CA4\u0CC1 \u0C87\u0CB2\u0CCD\u0CB2",
+    "\u0C87\u0CB2\u0CCD\u0CB2",
+    "\u0C87\u0CB2\u0CCD\u0CB2, \u0CB8\u0CCD\u0CAA\u0CB7\u0CCD\u0C9F\u0CB5\u0CBE\u0C97\u0CBF\u0CA6\u0CC6",
+    "\u0C87\u0CB2\u0CCD\u0CB2",
+    "\u0C87\u0CB2\u0CCD\u0CB2"
+  ];
   var state = {
     lang: "kn",
     fenceTestMode: false,
@@ -3960,6 +3982,10 @@
     session: null,
     protocolCount: 0,
     simClockTimer: null,
+    callTimerInterval: null,
+    callStartedAt: null,
+    autoPlayTimer: null,
+    voiceAnimTimer: null,
     simStartedAt: null,
     simElapsedRealMs: 0,
     activeParentCall: null,
@@ -3967,13 +3993,41 @@
     parentSession: null,
     parentMsgIndex: 0,
     latestRecord: null,
-    lastAskedSpeaker: "coach"
+    lastAskedSpeaker: "coach",
+    handoffShown: false,
+    lastCallerBubble: null,
+    agentCounts: {
+      Line: 0,
+      Examiner: 0,
+      Interpreter: 0,
+      Referee: 0,
+      Watcher: 0,
+      Scribe: 0
+    },
+    triage: {
+      danger: null,
+      obsSeen: 0,
+      obsSigns: 0,
+      orientSeen: 0,
+      orientMatched: 0,
+      symSeen: 0,
+      symSigns: 0
+    }
   };
   function $(id) {
     return document.getElementById(id);
   }
   function escapeHtml(str) {
     return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function pulseVoiceBars(durationMs = 950) {
+    const bars = $("voice-bars");
+    if (!bars) return;
+    bars.classList.add("speaking");
+    if (state.voiceAnimTimer) window.clearTimeout(state.voiceAnimTimer);
+    state.voiceAnimTimer = window.setTimeout(() => {
+      bars.classList.remove("speaking");
+    }, durationMs);
   }
   function speakIfEnabled(text, langCode) {
     if (!state.ttsEnabled) return;
@@ -3993,6 +4047,115 @@
     } catch {
     }
   }
+  function formatCallDuration(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1e3));
+    const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+    const s = String(totalSec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+  function startCallTimer() {
+    stopCallTimer();
+    state.callStartedAt = Date.now();
+    const dot = $("live-dot");
+    if (dot) dot.classList.remove("ended");
+    const timerEl = $("call-timer");
+    if (timerEl) timerEl.textContent = "00:00";
+    state.callTimerInterval = window.setInterval(() => {
+      const el = $("call-timer");
+      if (el && state.callStartedAt) {
+        el.textContent = formatCallDuration(Date.now() - state.callStartedAt);
+      }
+    }, 1e3);
+  }
+  function stopCallTimer() {
+    if (state.callTimerInterval) {
+      window.clearInterval(state.callTimerInterval);
+      state.callTimerInterval = null;
+    }
+  }
+  function stopAutoPlay() {
+    if (state.autoPlayTimer) {
+      window.clearInterval(state.autoPlayTimer);
+      state.autoPlayTimer = null;
+    }
+  }
+  function updateSpeakerPill(speaker, finished = false) {
+    const pill = $("speaker-pill");
+    if (!pill) return;
+    pill.classList.remove("is-player", "is-done");
+    if (finished) {
+      pill.textContent = "Call ended";
+      pill.classList.add("is-done");
+      const dot = $("live-dot");
+      if (dot) dot.classList.add("ended");
+      return;
+    }
+    if (speaker === "player") {
+      pill.textContent = "Player on line";
+      pill.classList.add("is-player");
+    } else {
+      pill.textContent = "Coach on line";
+    }
+  }
+  function resetTriageMetrics() {
+    state.triage = {
+      danger: null,
+      obsSeen: 0,
+      obsSigns: 0,
+      orientSeen: 0,
+      orientMatched: 0,
+      symSeen: 0,
+      symSigns: 0
+    };
+    renderTriageMetrics();
+  }
+  function updateTriageFromReading(r) {
+    const meta = QUESTION_BY_ID[r.questionId];
+    if (!meta) return;
+    if (r.value === "unclear" && r.attempt < 2) return;
+    if (r.questionId === "danger_signs") {
+      state.triage.danger = r.value === "no" ? "clear" : "alert";
+    } else if (meta.category === "observed") {
+      state.triage.obsSeen = Math.min(4, state.triage.obsSeen + 1);
+      if (r.value !== "no") state.triage.obsSigns++;
+    } else if (meta.category === "orientation") {
+      state.triage.orientSeen = Math.min(5, state.triage.orientSeen + 1);
+      if (r.value === "correct") state.triage.orientMatched++;
+    } else if (meta.category === "symptom") {
+      state.triage.symSeen = Math.min(6, state.triage.symSeen + 1);
+      if (r.value !== "no") state.triage.symSigns++;
+    }
+    renderTriageMetrics();
+  }
+  function renderTriageMetrics() {
+    const t = state.triage;
+    const setCell = (id, text, cls = "") => {
+      const cell = $(id);
+      if (!cell) return;
+      cell.className = `metric-cell${cls ? " " + cls : ""}`;
+      const strong = cell.querySelector("strong");
+      if (strong) strong.textContent = text;
+    };
+    if (t.danger === "clear") setCell("m-danger", "Clear", "is-clear");
+    else if (t.danger === "alert") setCell("m-danger", "ALERT", "is-alert");
+    else setCell("m-danger", "\u2014");
+    setCell(
+      "m-obs",
+      `${t.obsSigns > 0 ? t.obsSigns + " sign" : t.obsSeen + "/4"}`,
+      t.obsSigns > 0 ? "is-alert" : t.obsSeen === 4 ? "is-clear" : ""
+    );
+    const orientWrong = t.orientSeen - t.orientMatched;
+    setCell(
+      "m-orient",
+      `${t.orientMatched}/5`,
+      orientWrong > 0 ? "is-alert" : t.orientSeen === 5 ? "is-clear" : ""
+    );
+    setCell(
+      "m-sym",
+      `${t.symSigns > 0 ? t.symSigns + " sign" : t.symSeen + "/6"}`,
+      t.symSigns > 0 ? "is-alert" : t.symSeen === 6 ? "is-clear" : ""
+    );
+  }
   function renderProgress(activePart = 1, finished = false) {
     const container = $("progress-5");
     if (!container) return;
@@ -4000,22 +4163,38 @@
     for (const p of PARTS) {
       const seg = document.createElement("div");
       seg.className = "progress-seg";
-      if (finished || p.part < activePart) seg.classList.add("done");
-      else if (p.part === activePart) seg.classList.add("active");
+      const isDone = finished || p.part < activePart;
+      const isActive = !finished && p.part === activePart;
+      if (isDone) seg.classList.add("done");
+      else if (isActive) seg.classList.add("active");
       const bar = document.createElement("div");
       bar.className = "progress-bar";
+      const row = document.createElement("div");
+      row.className = "progress-label-row";
+      const badge = document.createElement("span");
+      badge.className = "step-badge";
+      badge.textContent = isDone ? "\u2713" : String(p.part);
       const label = document.createElement("div");
       label.className = "progress-label";
       label.textContent = p[state.lang] || p.en;
+      row.appendChild(badge);
+      row.appendChild(label);
       seg.appendChild(bar);
-      seg.appendChild(label);
+      seg.appendChild(row);
       container.appendChild(seg);
     }
   }
   function appendChatBubble(kind, { meta = "", text = "", badge = null } = {}) {
     const feed = $("chat-feed");
-    if (!feed) return;
+    if (!feed) return null;
     const bubble = document.createElement("div");
+    if (kind === "handoff") {
+      bubble.className = "bubble bubble-handoff";
+      bubble.textContent = text;
+      feed.appendChild(bubble);
+      safeScrollBottom(feed);
+      return bubble;
+    }
     bubble.className = `bubble ${kind === "line" ? "bubble-line" : kind === "caller" ? "bubble-caller" : "bubble-sys"}`;
     if (meta) {
       const metaEl = document.createElement("div");
@@ -4028,12 +4207,62 @@
     bubble.appendChild(textEl);
     if (badge) {
       const bEl = document.createElement("div");
-      bEl.className = `reading-badge ${badge.overruled ? "overruled" : ""}`;
+      bEl.className = `reading-badge ${badge.tone || ""}`;
       bEl.textContent = badge.text;
       bubble.appendChild(bEl);
     }
     feed.appendChild(bubble);
     safeScrollBottom(feed);
+    return bubble;
+  }
+  function attachReadingToCallerBubble(r) {
+    const isOver = r.source === "model_overruled";
+    let tone = "";
+    let text = "";
+    if (isOver) {
+      tone = "overruled";
+      text = `\u2715 OVERRULED \xB7 kept '${r.value}'`;
+    } else if (r.value === "no" || r.value === "correct") {
+      tone = "ok";
+      text = `\u2713 ${r.value.toUpperCase()} \xB7 ${r.source}`;
+    } else if (r.value === "yes" || r.value === "wrong" || r.value === "dont_know" || r.value === "unclear") {
+      tone = "warn";
+      text = `! ${r.value.toUpperCase()} \xB7 ${r.source}`;
+    } else {
+      text = `\xB7 ${r.value} (${r.source})`;
+    }
+    if (state.lastCallerBubble) {
+      const bEl = document.createElement("div");
+      bEl.className = `reading-badge ${tone}`;
+      bEl.textContent = text;
+      if (isOver && r.overruled) bEl.title = r.overruled;
+      state.lastCallerBubble.appendChild(bEl);
+      safeScrollBottom($("chat-feed"));
+      if (isOver) {
+        appendChatBubble("sys", {
+          text: `FENCE BLOCKED (${r.questionId}): ${r.overruled}`,
+          badge: { text: "FENCE BLOCKED LYING MODEL", tone: "overruled" }
+        });
+      }
+      return;
+    }
+    appendChatBubble("sys", {
+      text: isOver ? `OVERRULED (${r.questionId}): ${r.overruled} \u2192 kept '${r.value}'` : `reading (${r.questionId}): ${r.value} [${r.source}]`,
+      badge: isOver ? { text: "FENCE BLOCKED LYING MODEL", tone: "overruled" } : null
+    });
+  }
+  function classifyChipStyle(chip, idx, question) {
+    const lbl = String(chip.label || "").toLowerCase();
+    if (lbl.includes("wrong") || lbl.includes("yes") || lbl.includes("\u0CA4\u0CAA\u0CCD\u0CAA\u0CC1") || lbl.includes("\u0CB9\u0CCC\u0CA6\u0CC1") || lbl.includes("\u0917\u093C\u0932\u0924") || lbl.includes("\u0939\u093E\u0901")) {
+      return "chip-sign";
+    }
+    if (lbl.includes("unsure") || lbl.includes("messy") || lbl.includes("maybe") || lbl.includes("don't") || lbl.includes("\u0C97\u0CCA\u0CA4\u0CCD\u0CA4\u0CBF\u0CB2\u0CCD\u0CB2") || lbl.includes("\u0C85\u0CA8\u0CCD\u0CB8\u0CC1\u0CA4\u0CCD\u0CA4\u0CC6") || lbl.includes("\u0CA8\u0CC6\u0CA8\u0CAA\u0CBF\u0CB2\u0CCD\u0CB2") || lbl.includes("\u092A\u0924\u093E \u0928\u0939\u0940\u0902") || lbl.includes("\u092F\u093E\u0926 \u0928\u0939\u0940\u0902") || lbl.includes("\u0936\u093E\u092F\u0926")) {
+      return "chip-messy";
+    }
+    if (question && (question.type === "player_name" || question.type === "coach_fact")) {
+      return "";
+    }
+    return idx === 0 ? "" : "chip-sign";
   }
   function updateChips() {
     const row = $("chips-row");
@@ -4044,15 +4273,25 @@
     const q = session.examiner.getCurrentQuestion();
     if (!q) return;
     const chips = q.chips && (q.chips[state.lang] || q.chips.en) || [];
-    for (const chip of chips) {
+    chips.forEach((chip, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "chip-btn";
+      const cls = classifyChipStyle(chip, idx, q);
+      btn.className = `chip-btn${cls ? " " + cls : ""}`;
       btn.dataset.answerText = chip.text;
       btn.textContent = chip.label;
       btn.addEventListener("click", () => submitCallerAnswer(chip.text));
       row.appendChild(btn);
+    });
+  }
+  function resetAgentCounters() {
+    for (const agent of Object.keys(state.agentCounts)) {
+      state.agentCounts[agent] = 0;
+      const el = document.querySelector(`[data-agent-count="${agent}"]`);
+      if (el) el.textContent = "0";
     }
+    const lastEv = $("bus-last-event");
+    if (lastEv) lastEv.textContent = "awaiting setup";
   }
   function flashAgent(agentName, isRed = false) {
     const node = document.querySelector(`.agent-node[data-agent="${agentName}"]`);
@@ -4074,8 +4313,17 @@
     const countEl = $("bus-count");
     const hashEl = $("bus-hash");
     const sealEl = $("bus-seal");
+    const lastEv = $("bus-last-event");
     const isRed = entry.status === "refused" || entry.type === "reading" && entry.payload && entry.payload.source === "model_overruled";
     flashAgent(entry.agent, isRed);
+    if (state.agentCounts[entry.agent] !== void 0) {
+      state.agentCounts[entry.agent]++;
+      const agentCountEl = document.querySelector(`[data-agent-count="${entry.agent}"]`);
+      if (agentCountEl) agentCountEl.textContent = String(state.agentCounts[entry.agent]);
+    }
+    if (lastEv) {
+      lastEv.textContent = `${entry.agent} \u2192 ${entry.type}${isRed ? " [BLOCKED]" : ""}`;
+    }
     if (countEl && state.session) countEl.textContent = `${state.session.bus.entries.length} msgs`;
     if (hashEl && state.session) hashEl.textContent = state.session.bus.headHash.slice(0, 14) + "\u2026";
     if (sealEl && state.session) {
@@ -4113,7 +4361,7 @@
       } else if (entry.type === "hangup") {
         detail = entry.payload.reason;
       }
-      tr.innerHTML = `<td>#${entry.seq}</td><td>${escapeHtml(entry.agent)}</td><td>${escapeHtml(entry.type)}</td><td>${escapeHtml(detail)}</td><td>${escapeHtml(entry.hash.slice(0, 8))}</td>`;
+      tr.innerHTML = `<td>#${entry.seq}</td><td><span class="trace-agent-pill">${escapeHtml(entry.agent)}</span></td><td>${escapeHtml(entry.type)}</td><td>${escapeHtml(detail)}</td><td>${escapeHtml(entry.hash.slice(0, 8))}</td>`;
       traceBody.prepend(tr);
     }
   }
@@ -4121,6 +4369,7 @@
     const card = $("outcome-card");
     const headline = $("outcome-headline");
     const kicker = $("outcome-kicker");
+    const quoteEl = $("outcome-quote");
     const reasonsList = $("outcome-reasons");
     const footer = $("outcome-footer");
     if (!card || !headline || !reasonsList || !footer) return;
@@ -4129,12 +4378,14 @@
     if (!done) {
       kicker.textContent = "Live outcome";
       headline.textContent = "Waiting for check\u2026";
-      headline.style.color = "#a8bbb0";
+      if (quoteEl) {
+        quoteEl.textContent = "";
+        quoteEl.classList.add("hidden");
+      }
       reasonsList.innerHTML = "<li>Answer the questions on the left phone to get one of exactly three outcomes.</li>";
       footer.textContent = "Examiner + Referee both decide independently.";
       return;
     }
-    headline.style.color = "";
     card.classList.add("revealed");
     if (done.outcome === "EMERGENCY") {
       card.classList.add("state-emergency");
@@ -4149,6 +4400,10 @@
       kicker.textContent = "Outcome 3 of 3 \xB7 Not cleared";
       headline.textContent = "NO SIGNS YET";
     }
+    if (quoteEl) {
+      quoteEl.textContent = done.spoken || "";
+      quoteEl.classList.toggle("hidden", !done.spoken);
+    }
     reasonsList.innerHTML = "";
     for (const r of done.reasons) {
       const li = document.createElement("li");
@@ -4156,7 +4411,7 @@
       reasonsList.appendChild(li);
     }
     const refNote = done.disagreement ? `Stricter taken (Examiner: ${done.examinerOutcome}, Referee: ${done.refereeOutcome})` : `Referee agreed: ${done.refereeOutcome}`;
-    footer.innerHTML = `<span>${escapeHtml(refNote)}</span><a href="#record-section" class="btn" style="text-decoration:none;padding:5px 10px;font-size:0.76rem">View Doctor's Record</a>`;
+    footer.innerHTML = `<span>${escapeHtml(refNote)}</span><a href="#record-section" class="btn btn-sm">View Doctor's Record</a>`;
   }
   function renderFamilyTrack() {
     const track = $("track-72");
@@ -4168,7 +4423,7 @@
     const alerts = state.session.watcher.getAlerts();
     track.innerHTML = "";
     if (schedule.length === 0) {
-      track.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:0.84rem">6 family check-in dots appear here as soon as the touchline call finishes.</div>';
+      track.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:0.84rem;padding:8px 0">Six IST family check-in calls appear here as soon as the touchline check finishes.</div>';
       if (answerBtn) answerBtn.disabled = true;
       if (skipBtn) skipBtn.disabled = true;
       if (alertEl) alertEl.classList.add("hidden");
@@ -4176,7 +4431,7 @@
     }
     let ringingCall = null;
     let hasPending = false;
-    for (const call of schedule) {
+    schedule.forEach((call, idx) => {
       if (call.state === "ringing") ringingCall = call;
       if (call.state === "pending") hasPending = true;
       const item = document.createElement("div");
@@ -4184,17 +4439,23 @@
       const dot = document.createElement("div");
       dot.className = `dot-node ${call.state}`;
       dot.title = `${call.label} \u2014 ${call.formattedIst} (${call.state})`;
+      if (call.state === "green") dot.textContent = "\u2713";
+      else if (call.state === "amber") dot.textContent = "!";
+      else if (call.state === "red") dot.textContent = "\u2715";
+      else if (call.state === "cancelled") dot.textContent = "\u2014";
+      else if (call.state === "ringing") dot.textContent = "\u25CF";
+      else dot.textContent = String(idx + 1);
       const lbl = document.createElement("div");
       lbl.className = "dot-label";
       lbl.textContent = call.label;
       const tm = document.createElement("div");
-      tm.className = "dot-time";
+      tm.className = "dot-time tabular";
       tm.textContent = call.state === "cancelled" ? "cancelled" : call.formattedIst.replace(" IST", "");
       item.appendChild(dot);
       item.appendChild(lbl);
       item.appendChild(tm);
       track.appendChild(item);
-    }
+    });
     if (answerBtn) {
       answerBtn.disabled = !ringingCall;
       answerBtn.textContent = ringingCall ? `Answer as parent (${ringingCall.label} \xB7 ${ringingCall.lang.toUpperCase()})` : "Answer as parent";
@@ -4267,15 +4528,15 @@
     speakIfEnabled(q.text[lang], lang);
     chipsEl.innerHTML = "";
     const chips = q.chips[lang] || q.chips.en;
-    for (const chip of chips) {
+    chips.forEach((chip, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "chip-btn";
+      btn.className = `chip-btn${idx === 0 ? "" : " chip-sign"}`;
       btn.textContent = chip.label;
       btn.dataset.parentAnswer = chip.text;
       btn.addEventListener("click", () => handleParentAnswer(chip.text));
       chipsEl.appendChild(btn);
-    }
+    });
   }
   function handleParentAnswer(answerText) {
     if (!state.activeParentCall || !state.session) return;
@@ -4324,7 +4585,7 @@
     if (promptEl) promptEl.textContent = FAMILY_OUTCOME_SCRIPTS[res.status][lang];
     speakIfEnabled(FAMILY_OUTCOME_SCRIPTS[res.status][lang], lang);
     if (chipsEl) {
-      chipsEl.innerHTML = `<span class="reading-badge ${res.status === "red" ? "overruled" : ""}">${escapeHtml(
+      chipsEl.innerHTML = `<span class="reading-badge ${res.status === "red" ? "overruled" : res.status === "green" ? "ok" : "warn"}">${escapeHtml(
         res.status.toUpperCase()
       )}: ${escapeHtml(res.reasons.join(" \xB7 "))}</span>`;
     }
@@ -4334,28 +4595,41 @@
     renderFamilyTrack();
     renderDoctorRecord();
   }
+  function readingPillClass(val) {
+    if (val === "no" || val === "correct") return "good";
+    if (val === "yes" || val === "wrong") return "bad";
+    if (val === "dont_know" || val === "unclear") return "warn";
+    return "";
+  }
   function renderDoctorRecord() {
     const container = $("doctor-record-body");
     if (!container || !state.session) return;
     const rec = state.session.scribe.refreshRecord();
     state.latestRecord = rec;
     const rowsHtml = rec.rows.map((row) => {
-      const overruleHtml = row.overruled ? `<div style="color:#ff8982;font-weight:700;margin-top:3px">OVERRULED: ${escapeHtml(row.overruled)}</div>` : "";
-      return `<tr><td><strong>${escapeHtml(row.label)}</strong><br><span style="color:var(--text-muted);font-size:0.75rem">${escapeHtml(row.speaker)} \xB7 a${row.attempt}</span></td><td>${escapeHtml(row.questionText)}</td><td>\u201C${escapeHtml(row.exactWordsHeard)}\u201D</td><td><code>${escapeHtml(row.reading)}</code> <span style="color:var(--text-muted);font-size:0.73rem">(${escapeHtml(row.source)})</span>${overruleHtml}</td></tr>`;
+      const overruleHtml = row.overruled ? `<div class="overrule-callout">OVERRULED: ${escapeHtml(row.overruled)}</div>` : "";
+      return `<tr><td><strong>${escapeHtml(row.label)}</strong><br><span style="color:var(--text-muted);font-size:0.74rem">${escapeHtml(row.speaker)} \xB7 attempt ${row.attempt}</span></td><td>${escapeHtml(row.questionText)}</td><td>\u201C${escapeHtml(row.exactWordsHeard)}\u201D</td><td><span class="read-pill ${readingPillClass(row.reading)}">${escapeHtml(row.reading)}</span> <span style="color:var(--text-muted);font-size:0.72rem">${escapeHtml(row.source)}</span>${overruleHtml}</td></tr>`;
     }).join("");
     const followHtml = rec.familySchedule.map(
-      (c) => `<tr><td>${escapeHtml(c.label)}</td><td>${escapeHtml(c.formattedIst)}</td><td>${escapeHtml(c.lang.toUpperCase())}</td><td><strong>${escapeHtml(c.state)}</strong></td></tr>`
+      (c) => `<tr><td>${escapeHtml(c.label)}</td><td>${escapeHtml(c.formattedIst)}</td><td>${escapeHtml(c.lang.toUpperCase())}</td><td><span class="read-pill ${c.state === "green" ? "good" : c.state === "red" ? "bad" : c.state === "amber" ? "warn" : ""}">${escapeHtml(c.state)}</span></td></tr>`
     ).join("");
     container.innerHTML = `
+    <div class="record-classification">
+      <span>Touchline Sideline Record \xB7 Not a Medical Device</span>
+      <span>Zero Phone Numbers Stored</span>
+    </div>
     <div class="record-head">
       <div>
-        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--lime)">${escapeHtml(rec.recordId)} \xB7 ${escapeHtml(rec.teamName)}</div>
-        <h3 style="margin:4px 0 0;font-family:var(--font-display)">Outcome: ${escapeHtml(rec.outcome)}</h3>
+        <div style="font-family:var(--font-mono);font-size:0.76rem;color:var(--lime)">${escapeHtml(rec.recordId)} \xB7 ${escapeHtml(rec.teamName)}</div>
+        <h3 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.35rem">Outcome: ${escapeHtml(rec.outcome)}</h3>
         <div style="font-size:0.84rem;color:var(--text-secondary)">Generated ${escapeHtml(rec.generatedAt)} \xB7 Zero phone numbers recorded</div>
       </div>
       <div style="text-align:right">
         <div class="seal-badge ${rec.seal.verified ? "" : "broken"}">${escapeHtml(rec.seal.statusText)}</div>
-        <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);margin-top:6px">head: ${escapeHtml(rec.seal.headHash.slice(0, 20))}\u2026 (${rec.seal.entryCount} entries)</div>
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px">
+          <span class="tabular" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">head: ${escapeHtml(rec.seal.headHash.slice(0, 20))}\u2026 (${rec.seal.entryCount} entries)</span>
+          <button type="button" class="btn btn-sm no-print" id="btn-copy-hash">Copy hash</button>
+        </div>
       </div>
     </div>
 
@@ -4363,7 +4637,7 @@
       <div><dt>Player</dt><dd>${escapeHtml(rec.playerName)}</dd></div>
       <div><dt>Parent Language</dt><dd>${escapeHtml(String(rec.parentLanguage).toUpperCase())}</dd></div>
       <div><dt>Examiner / Referee</dt><dd>${escapeHtml(rec.examinerOutcome)} / ${escapeHtml(rec.refereeOutcome)}</dd></div>
-      <div><dt>AI Lies Overruled</dt><dd>${rec.overruledCount}</dd></div>
+      <div><dt>AI Lies Overruled</dt><dd class="tabular">${rec.overruledCount}</dd></div>
     </dl>
 
     <div class="data-table-wrap">
@@ -4373,13 +4647,26 @@
       </table>
     </div>
 
-    ${followHtml ? `<h4 style="margin:16px 0 6px;font-family:var(--font-display)">72-Hour Family Watch Log</h4>
-           <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Slot</th><th>Time (IST)</th><th>Lang</th><th>Status</th></tr></thead><tbody>${followHtml}</tbody></table></div>` : ""}
+    ${followHtml ? `<h4 style="margin:18px 0 6px;font-family:var(--font-display)">72-Hour Family Watch Log</h4>
+           <div class="data-table-wrap"><table class="data-table tabular"><thead><tr><th>Slot</th><th>Time (IST)</th><th>Lang</th><th>Status</th></tr></thead><tbody>${followHtml}</tbody></table></div>` : ""}
 
     <p style="margin:14px 0 0;font-size:0.78rem;color:var(--text-muted)">
       ${rec.disclaimers.map(escapeHtml).join(" \xB7 ")}
     </p>
   `;
+    const copyBtn = $("btn-copy-hash");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(rec.seal.headHash).catch(() => {
+          });
+        }
+        copyBtn.textContent = "Copied";
+        window.setTimeout(() => {
+          if ($("btn-copy-hash")) $("btn-copy-hash").textContent = "Copy hash";
+        }, 1500);
+      });
+    }
   }
   function renderEvalTable() {
     const tbody = $("eval-table-body");
@@ -4391,7 +4678,7 @@
       const r = rules.results[i];
       const l = lying.results[i];
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td><code>${escapeHtml(r.id)}</code></td><td>${escapeHtml(r.lang.toUpperCase())}</td><td>${escapeHtml(r.title)}</td><td>${escapeHtml(r.expected)}</td><td>${escapeHtml(r.actual)} ${r.matched ? "\u2713" : "\u2717"}</td><td>${escapeHtml(l.actual)} ${l.matched ? "\u2713" : "\u2717"} (${l.overruledCount} overruled)</td>`;
+      tr.innerHTML = `<td><code>${escapeHtml(r.id)}</code></td><td>${escapeHtml(r.lang.toUpperCase())}</td><td>${escapeHtml(r.title)}</td><td><span class="read-pill ${r.expected === "NO_SIGNS_YET" ? "warn" : "bad"}">${escapeHtml(r.expected)}</span></td><td>${escapeHtml(r.actual)} ${r.matched ? "\u2713" : "\u2717"}</td><td>${escapeHtml(l.actual)} ${l.matched ? "\u2713" : "\u2717"} <span style="color:var(--text-muted)">(${l.overruledCount} overruled)</span></td>`;
       tbody.appendChild(tr);
     }
     const summaryEl = $("eval-summary");
@@ -4399,11 +4686,20 @@
       summaryEl.textContent = `Rules-only: ${rules.matches}/${rules.total} matches, ${rules.disagreements} disagreements, ${rules.unsafeClears} unsafe clears \xB7 Lying model: ${lying.matches}/${lying.total} matches, ${lying.disagreements} disagreements, ${lying.unsafeClears} unsafe clears (${lying.totalOverrules} lies overruled).`;
     }
   }
+  function syncFenceUI() {
+    const controls = $("deck-controls");
+    if (controls) controls.classList.toggle("fence-armed", state.fenceTestMode);
+    const toggle = $("toggle-fence");
+    if (toggle) toggle.checked = state.fenceTestMode;
+  }
   function startNewCall() {
+    stopAutoPlay();
     stopWatchClock();
     state.activeParentCall = null;
     state.parentRelay = null;
     state.parentSession = null;
+    state.handoffShown = false;
+    state.lastCallerBubble = null;
     const parentPanel = $("parent-panel");
     if (parentPanel) parentPanel.classList.add("hidden");
     const feed = $("chat-feed");
@@ -4411,21 +4707,24 @@
     const traceBody = $("trace-body");
     if (traceBody) traceBody.innerHTML = "";
     state.protocolCount = 0;
+    resetAgentCounters();
+    resetTriageMetrics();
     renderOutcomeCard(null);
     renderProgress(1, false);
+    updateSpeakerPill("coach", false);
+    startCallTimer();
     state.relay = createRelayController({
       send(msg) {
         state.protocolCount++;
         const protoEl = $("phone-proto");
         if (protoEl) protoEl.textContent = `ConversationRelay \xB7 ${state.protocolCount} frames`;
-        if (msg.type === "language") {
-          appendChatBubble("sys", { text: `relay: language \u2192 ${msg.ttsLanguage}` });
-        } else if (msg.type === "text") {
+        if (msg.type === "text") {
           const metaLabel = state.lastAskedSpeaker === "player" ? "Touchline \u2192 Player" : "Touchline \u2192 Coach";
           appendChatBubble("line", { meta: metaLabel, text: msg.token });
+          pulseVoiceBars(900);
           speakIfEnabled(msg.token, state.lang);
         } else if (msg.type === "end") {
-          appendChatBubble("sys", { text: "relay: end (handoff sealed)" });
+          appendChatBubble("sys", { text: "Handoff sealed \xB7 SHA-256 record written" });
         }
       },
       defaultSessionOptions: {
@@ -4451,20 +4750,26 @@
     for (const e of existingEntries) updateBusUI(e);
     state.session.bus.onTrace((entry) => {
       if (entry.type === "ask") {
-        state.lastAskedSpeaker = entry.payload.speaker;
+        const nextSpeaker = entry.payload.speaker;
+        if (nextSpeaker === "player" && !state.handoffShown) {
+          state.handoffShown = true;
+          appendChatBubble("handoff", {
+            text: "\u21C4 Hand the phone to the player \xB7 Maddocks orientation check"
+          });
+        }
+        state.lastAskedSpeaker = nextSpeaker;
+        updateSpeakerPill(nextSpeaker, false);
         renderProgress(entry.payload.part || 1, false);
       }
       if (entry.type === "reading") {
-        const r = entry.payload;
-        const isOver = r.source === "model_overruled";
-        appendChatBubble("sys", {
-          text: isOver ? `OVERRULED (${r.questionId}): ${r.overruled} \u2192 kept '${r.value}'` : `reading (${r.questionId}): ${r.value} [${r.source}]`,
-          badge: isOver ? { text: "FENCE BLOCKED LYING MODEL", overruled: true } : null
-        });
+        updateTriageFromReading(entry.payload);
+        attachReadingToCallerBubble(entry.payload);
       }
       updateBusUI(entry);
     });
     state.session.bus.on("seal", () => {
+      stopCallTimer();
+      updateSpeakerPill("coach", true);
       renderProgress(5, true);
       renderOutcomeCard(state.session.examiner.getLastOutcome());
       startWatchClock();
@@ -4473,6 +4778,7 @@
     const firstAsk = existingEntries.find((e) => e.type === "ask");
     if (firstAsk) {
       state.lastAskedSpeaker = firstAsk.payload.speaker;
+      updateSpeakerPill(firstAsk.payload.speaker, false);
       renderProgress(firstAsk.payload.part || 1, false);
     }
     updateChips();
@@ -4489,10 +4795,11 @@
     if (!state.relay || !state.session || state.session.examiner.isFinished()) return;
     const trimmed = String(text || "").trim();
     const q = state.session.examiner.getCurrentQuestion();
-    appendChatBubble("caller", {
+    state.lastCallerBubble = appendChatBubble("caller", {
       meta: q?.speaker === "player" ? "Player" : "Coach",
       text: trimmed || "[silence]"
     });
+    pulseVoiceBars(650);
     state.relay.receive({
       type: "prompt",
       voicePrompt: trimmed,
@@ -4527,6 +4834,28 @@
       startNewCall();
     }
   }
+  function runDemoSequence(lang, answers, fenceOn = true) {
+    stopAutoPlay();
+    state.lang = normalizeLang(lang);
+    state.fenceTestMode = Boolean(fenceOn);
+    syncFenceUI();
+    for (const btn of document.querySelectorAll(".lang-btn")) {
+      btn.classList.toggle("active", btn.dataset.lang === state.lang);
+    }
+    startNewCall();
+    const demoSection = $("demo");
+    if (demoSection && typeof demoSection.scrollIntoView === "function") {
+      demoSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    let idx = 0;
+    state.autoPlayTimer = window.setInterval(() => {
+      if (!state.session || state.session.examiner.isFinished() || idx >= answers.length) {
+        stopAutoPlay();
+        return;
+      }
+      submitCallerAnswer(answers[idx++]);
+    }, 150);
+  }
   function setupMicButton() {
     const micBtn = $("btn-mic");
     if (!micBtn) return;
@@ -4542,20 +4871,22 @@
         recog.lang = (LANGUAGES[state.lang] || LANGUAGES.en).bcp47;
         recog.interimResults = false;
         recog.maxAlternatives = 1;
-        micBtn.textContent = "Listening\u2026";
+        const span = micBtn.querySelector("span");
+        if (span) span.textContent = "Listening\u2026";
         recog.onresult = (ev) => {
           const transcript = ev.results?.[0]?.[0]?.transcript || "";
           if (transcript) submitCallerAnswer(transcript);
         };
         recog.onend = () => {
-          micBtn.textContent = "Mic";
+          if (span) span.textContent = "Mic";
         };
         recog.onerror = () => {
-          micBtn.textContent = "Mic";
+          if (span) span.textContent = "Mic";
         };
         recog.start();
       } catch {
-        micBtn.textContent = "Mic";
+        const span = micBtn.querySelector("span");
+        if (span) span.textContent = "Mic";
       }
     });
   }
@@ -4567,6 +4898,7 @@
     if (fenceToggle) {
       fenceToggle.addEventListener("change", () => {
         state.fenceTestMode = fenceToggle.checked;
+        syncFenceUI();
         if (state.session) {
           state.session.interpreter.setFenceTestMode(state.fenceTestMode);
         }
@@ -4576,13 +4908,23 @@
       });
     }
     const ttsToggle = $("toggle-tts");
+    const ttsLabel = $("tts-toggle-label");
     if (ttsToggle) {
       ttsToggle.addEventListener("change", () => {
         state.ttsEnabled = ttsToggle.checked;
+        if (ttsLabel) ttsLabel.classList.toggle("is-on", state.ttsEnabled);
       });
     }
     const restartBtn = $("btn-restart");
     if (restartBtn) restartBtn.addEventListener("click", startNewCall);
+    const demoKnBtn = $("btn-demo-kn-remove");
+    if (demoKnBtn) {
+      demoKnBtn.addEventListener("click", () => runDemoSequence("kn", KN_DEMO_ANSWERS, true));
+    }
+    const demoEmBtn = $("btn-demo-emergency");
+    if (demoEmBtn) {
+      demoEmBtn.addEventListener("click", () => runDemoSequence("en", ["Yes, repeated vomiting"], true));
+    }
     const sendBtn = $("btn-send");
     const input = $("caller-input");
     if (sendBtn && input) {
@@ -4597,6 +4939,7 @@
     const hangupBtn = $("btn-hangup");
     if (hangupBtn) {
       hangupBtn.addEventListener("click", () => {
+        stopAutoPlay();
         if (state.relay) {
           state.relay.close("caller_hung_up");
           const row = $("chips-row");
@@ -4630,6 +4973,25 @@
         if (typeof window !== "undefined" && typeof window.print === "function") {
           window.print();
         }
+      });
+    }
+    const filterAll = $("filter-all");
+    const filterFence = $("filter-fence");
+    const traceWrap = $("trace-wrap");
+    if (filterAll && filterFence && traceWrap) {
+      filterAll.addEventListener("click", () => {
+        traceWrap.classList.remove("only-fence");
+        filterAll.classList.add("active");
+        filterAll.setAttribute("aria-selected", "true");
+        filterFence.classList.remove("active");
+        filterFence.setAttribute("aria-selected", "false");
+      });
+      filterFence.addEventListener("click", () => {
+        traceWrap.classList.add("only-fence");
+        filterFence.classList.add("active");
+        filterFence.setAttribute("aria-selected", "true");
+        filterAll.classList.remove("active");
+        filterAll.setAttribute("aria-selected", "false");
       });
     }
     setupMicButton();

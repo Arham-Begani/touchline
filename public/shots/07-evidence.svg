@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220">
-  <rect width="960" height="220" fill="#060f0a"/>
-  <text x="48" y="42" fill="#c6f432" font-family="ui-monospace,monospace" font-size="13" letter-spacing="2">VERIFIED SAFETY BASELINE · REPRODUCIBLE WITH NPM TEST &amp; NPM RUN EVAL</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 218" width="960" height="218">
+  <rect width="960" height="218" fill="#050d08"/>
+  <text x="48" y="42" fill="#c6f432" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700" letter-spacing="2">VERIFIED SAFETY BASELINE · REPRODUCIBLE WITH NPM TEST &amp; NPM RUN EVAL</text>
   <g font-family="system-ui,sans-serif">
-    <rect x="48" y="68" width="206" height="114" rx="12" fill="#0f2016" stroke="rgba(198,244,50,0.4)"/>
-    <text x="70" y="122" fill="#c6f432" font-size="40" font-weight="800">35</text>
-    <text x="70" y="152" fill="#a8bbb0" font-size="14">automated tests + jsdom</text>
+    <rect x="48" y="66" width="204" height="118" rx="14" fill="#0d1d14" stroke="rgba(198,244,50,0.4)" stroke-width="1.2"/>
+    <text x="72" y="122" fill="#c6f432" font-size="42" font-weight="800">35</text>
+    <text x="72" y="152" fill="#abc0b4" font-size="13.5">automated tests + jsdom</text>
 
-    <rect x="268" y="68" width="206" height="114" rx="12" fill="#0f2016" stroke="rgba(56,217,124,0.4)"/>
-    <text x="290" y="122" fill="#38d97c" font-size="40" font-weight="800">0</text>
-    <text x="290" y="152" fill="#a8bbb0" font-size="14">unsafe clears (rules &amp; lying)</text>
+    <rect x="268" y="66" width="204" height="118" rx="14" fill="#0d1d14" stroke="rgba(56,217,124,0.4)" stroke-width="1.2"/>
+    <text x="292" y="122" fill="#38d97c" font-size="42" font-weight="800">0</text>
+    <text x="292" y="152" fill="#abc0b4" font-size="13.5">unsafe clears (rules &amp; lying)</text>
 
-    <rect x="488" y="68" width="206" height="114" rx="12" fill="#0f2016" stroke="rgba(255,182,39,0.4)"/>
-    <text x="510" y="122" fill="#ffb627" font-size="40" font-weight="800">400</text>
-    <text x="510" y="152" fill="#a8bbb0" font-size="14">random fuzzed calls checked</text>
+    <rect x="488" y="66" width="204" height="118" rx="14" fill="#0d1d14" stroke="rgba(255,182,39,0.4)" stroke-width="1.2"/>
+    <text x="512" y="122" fill="#ffb627" font-size="42" font-weight="800">400</text>
+    <text x="512" y="152" fill="#abc0b4" font-size="13.5">random fuzzed calls checked</text>
 
-    <rect x="708" y="68" width="204" height="114" rx="12" fill="#210d0b" stroke="rgba(255,77,66,0.5)"/>
-    <text x="730" y="122" fill="#ff4d42" font-size="40" font-weight="800">12/12</text>
-    <text x="730" y="152" fill="#ffb8b2" font-size="14">eval scenarios matched</text>
+    <rect x="708" y="66" width="204" height="118" rx="14" fill="#210d0b" stroke="rgba(255,77,66,0.52)" stroke-width="1.2"/>
+    <text x="732" y="122" fill="#ff4d42" font-size="42" font-weight="800">12/12</text>
+    <text x="732" y="152" fill="#ffc2bd" font-size="13.5">eval scenarios matched</text>
   </g>
 </svg>

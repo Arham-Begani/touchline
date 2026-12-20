@@ -1,13 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320">
-  <rect width="960" height="320" fill="#060f0a"/>
-  <rect x="28" y="24" width="904" height="272" rx="14" fill="none" stroke="rgba(198,244,50,0.18)" stroke-width="1.5"/>
-  <line x1="480" y1="24" x2="480" y2="296" stroke="rgba(198,244,50,0.14)" stroke-width="1.5"/>
-  <circle cx="480" cy="160" r="68" fill="none" stroke="rgba(198,244,50,0.14)" stroke-width="1.5"/>
-  <text x="64" y="88" fill="#c6f432" font-family="ui-monospace,monospace" font-size="14" letter-spacing="2">SAT 4:40 PM IST · BENGALURU SOUTH U-14 (DEMO)</text>
-  <text x="64" y="138" fill="#ffffff" font-family="system-ui,sans-serif" font-size="34" font-weight="700">Header knock. Player says “I’m fine.”</text>
-  <text x="64" y="178" fill="#a8bbb0" font-family="system-ui,sans-serif" font-size="19">1 phone · 20 kids · 0 physios · No app to install mid-match</text>
-  <rect x="64" y="212" width="232" height="44" rx="8" fill="rgba(255,77,66,0.15)" stroke="#ff4d42"/>
-  <text x="86" y="240" fill="#ff9e97" font-family="ui-monospace,monospace" font-size="15" font-weight="700">TODAY: Coach guesses</text>
-  <rect x="316" y="212" width="404" height="44" rx="8" fill="rgba(198,244,50,0.14)" stroke="#c6f432"/>
-  <text x="338" y="240" fill="#d7ff54" font-family="ui-monospace,monospace" font-size="15" font-weight="700">TOUCHLINE: 1 call · 3 min · KN/HI/EN</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300">
+  <defs>
+    <radialGradient id="fl" cx="20%" cy="0%" r="80%">
+      <stop offset="0%" stop-color="#c6f432" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#050d08" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="300" fill="#050d08"/>
+  <rect width="960" height="300" fill="url(#fl)"/>
+  <rect x="28" y="22" width="904" height="256" rx="16" fill="none" stroke="rgba(198,244,50,0.16)" stroke-width="1.2"/>
+  <line x1="480" y1="22" x2="480" y2="278" stroke="rgba(198,244,50,0.12)" stroke-width="1.2"/>
+  <circle cx="480" cy="150" r="68" fill="none" stroke="rgba(198,244,50,0.12)" stroke-width="1.2"/>
+  <circle cx="480" cy="150" r="3" fill="rgba(198,244,50,0.35)"/>
+  <text x="64" y="82" fill="#c6f432" font-family="ui-monospace,monospace" font-size="13" font-weight="700" letter-spacing="2">SAT 4:40 PM IST · BENGALURU SOUTH U-14 (DEMO)</text>
+  <text x="64" y="132" fill="#ffffff" font-family="system-ui,sans-serif" font-size="35" font-weight="700">Header knock. Player says “I’m fine.”</text>
+  <text x="64" y="170" fill="#abc0b4" font-family="system-ui,sans-serif" font-size="18">1 phone · 20 kids · 0 physios · No app to install mid-match</text>
+  <rect x="64" y="202" width="240" height="46" rx="10" fill="rgba(255,77,66,0.14)" stroke="#ff4d42" stroke-width="1.2"/>
+  <text x="184" y="230" text-anchor="middle" fill="#ffaba4" font-family="ui-monospace,monospace" font-size="14" font-weight="700">TODAY: Coach guesses</text>
+  <rect x="322" y="202" width="408" height="46" rx="10" fill="rgba(198,244,50,0.13)" stroke="#c6f432" stroke-width="1.2"/>
+  <text x="526" y="230" text-anchor="middle" fill="#dcff6b" font-family="ui-monospace,monospace" font-size="14" font-weight="700">TOUCHLINE: 1 call · 3 min · KN / HI / EN</text>
 </svg>

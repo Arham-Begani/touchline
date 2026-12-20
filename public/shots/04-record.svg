@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" width="960" height="250">
-  <rect width="960" height="250" fill="#060f0a"/>
-  <rect x="48" y="28" width="864" height="194" rx="14" fill="#0c1c13" stroke="rgba(198,244,50,0.3)"/>
-  <text x="76" y="64" fill="#c6f432" font-family="ui-monospace,monospace" font-size="13">PRINTABLE CLINICAL HANDOFF · ZERO PHONE NUMBERS</text>
-  <text x="76" y="102" fill="#ffffff" font-family="system-ui,sans-serif" font-size="24" font-weight="700">Every fixed question, exact words heard, and outcome.</text>
-  <text x="76" y="138" fill="#a8bbb0" font-family="ui-monospace,monospace" font-size="14">orient_half  |  heard: “ಮೊದಲ ಅರ್ಧ”  |  reading: wrong (rules)  |  OVERRULED: lying model blocked</text>
-  <rect x="76" y="160" width="380" height="36" rx="18" fill="rgba(56,217,124,0.14)" stroke="rgba(56,217,124,0.4)"/>
-  <text x="98" y="183" fill="#84f2b1" font-family="ui-monospace,monospace" font-size="13">Seal checked: no entry has been changed</text>
-  <text x="480" y="183" fill="#71877a" font-family="ui-monospace,monospace" font-size="13">SHA-256 chain · phone fields stripped pre-Bus</text>
+  <rect width="960" height="250" fill="#050d08"/>
+  <rect x="48" y="26" width="864" height="198" rx="16" fill="#0c1a12" stroke="rgba(198,244,50,0.28)" stroke-width="1.2"/>
+  <text x="78" y="64" fill="#c6f432" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700" letter-spacing="1.5">PRINTABLE CLINICAL HANDOFF · ZERO PHONE NUMBERS · TL-2026-0001</text>
+  <text x="78" y="102" fill="#ffffff" font-family="system-ui,sans-serif" font-size="24" font-weight="700">Every fixed question, exact words heard, and outcome.</text>
+  <rect x="78" y="120" width="804" height="34" rx="8" fill="#060f0a" stroke="rgba(255,255,255,0.08)"/>
+  <text x="96" y="142" fill="#abc0b4" font-family="ui-monospace,monospace" font-size="12.5">orient_half  ·  heard: “ಮೊದಲ ಅರ್ಧ”  ·  reading: wrong (rules)  ·  OVERRULED: fence blocked lie</text>
+  <rect x="78" y="168" width="388" height="34" rx="17" fill="rgba(56,217,124,0.14)" stroke="rgba(56,217,124,0.4)"/>
+  <text x="272" y="190" text-anchor="middle" fill="#85f3b3" font-family="ui-monospace,monospace" font-size="12.5" font-weight="600">Seal checked: no entry has been changed</text>
+  <text x="492" y="190" fill="#72887b" font-family="ui-monospace,monospace" font-size="12.5">SHA-256 chain · phone fields stripped pre-Bus</text>
 </svg>
