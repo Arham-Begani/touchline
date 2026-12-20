@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Touchline — Youth Football Concussion Check by Phone</title>
+  <meta name="description" content="One phone call after a head knock in Kannada, Hindi, or English. Fixed clinical questions, six-agent sealed bus, 72-hour family follow-up calls. Never says a child is fine." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <svg class="pitch-arcs" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <line x1="720" y1="0" x2="720" y2="900" stroke="#c6f432" stroke-width="1" />
+    <circle cx="720" cy="450" r="145" fill="none" stroke="#c6f432" stroke-width="1" />
+    <circle cx="720" cy="450" r="4" fill="#c6f432" />
+    <rect x="40" y="40" width="1360" height="820" fill="none" stroke="#c6f432" stroke-width="1" />
+  </svg>
+
+  <header class="window-bar">
+    <div class="window-bar-inner">
+      <div><strong>Dec 20 Window · GenHacks + Zyrelyx Baseline</strong> — Check engine, KN/HI/EN Interpreter, 6-agent sealed Bus, Referee, 72h Watcher, doctor's record, and Test the Fence.</div>
+      <nav class="window-nav" aria-label="Page sections">
+        <a href="#demo">Live demo</a>
+        <a href="#bus-panel">Agent bus</a>
+        <a href="#record-section">Doctor's record</a>
+        <a href="#fence-section">The fence</a>
+        <a href="#evidence-section">Evidence</a>
+        <a href="#next-section">Roadmap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c6f432" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="3" x2="12" y2="21" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>Touchline</span>
+      </div>
+      <h1>One phone call after a head knock. It never says a child is fine.</h1>
+      <p class="hero-sub">
+        A youth football coach dials one number in Kannada, Hindi, or English. Fixed clinical guidance runs in three minutes, then the family gets follow-up calls for 72 hours. No app, no sign-up, no API key needed for this demo.
+      </p>
+      <div class="outcome-pills" role="list" aria-label="Possible outcomes">
+        <span class="pill pill-emergency" role="listitem">1. Call 108 now</span>
+        <span class="pill pill-remove" role="listitem">2. Take them off — see a doctor</span>
+        <span class="pill pill-nosigns" role="listitem">3. No signs yet — keep off if in doubt</span>
+        <span class="pill pill-struck" role="listitem" aria-label="Not a possible outcome: they are fine">They’re fine</span>
+      </div>
+    </section>
+
+    <section id="demo" aria-label="Interactive Touchline call simulator">
+      <div class="deck-controls">
+        <div class="control-group" role="group" aria-label="Call language">
+          <button type="button" class="lang-btn active" data-lang="kn" id="btn-lang-kn">ಕನ್ನಡ</button>
+          <button type="button" class="lang-btn" data-lang="hi" id="btn-lang-hi">हिन्दी</button>
+          <button type="button" class="lang-btn" data-lang="en" id="btn-lang-en">English</button>
+        </div>
+
+        <div class="control-group">
+          <label class="fence-toggle" for="toggle-fence">
+            <input type="checkbox" id="toggle-fence" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Test the fence (lying AI model)</span>
+          </label>
+          <label class="btn" for="toggle-tts" style="gap:6px">
+            <input type="checkbox" id="toggle-tts" />
+            <span>Voice TTS</span>
+          </label>
+          <button type="button" class="btn btn-lime" id="btn-restart">New call</button>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Left: Coach & Player Phone -->
+        <div class="surface-card">
+          <div class="phone-header">
+            <div>
+              <h2 class="phone-title">Coach &amp; Player Phone</h2>
+              <div style="font-size:0.78rem;color:var(--text-muted)">Same <code>relay.js</code> protocol as Twilio ConversationRelay</div>
+            </div>
+            <div class="phone-meta" id="phone-proto">ConversationRelay · 0 frames</div>
+          </div>
+
+          <div class="fixture-strip">
+            <span>Demo team: <strong>Bengaluru South U-14</strong> (synthetic)</span>
+            <span>Last week: <code>Jayanagar FC · Won 2-1</code></span>
+          </div>
+
+          <div class="progress-5" id="progress-5" aria-label="Five-part check progress"></div>
+
+          <div class="chat-feed" id="chat-feed" role="log" aria-live="polite"></div>
+
+          <div class="chips-row" id="chips-row" aria-label="Quick reply chips"></div>
+
+          <div class="composer">
+            <input type="text" id="caller-input" placeholder="Type what the coach or player says (KN / HI / EN)…" aria-label="Spoken answer text" />
+            <button type="button" class="btn btn-lime" id="btn-send">Send</button>
+          </div>
+
+          <div class="phone-actions">
+            <div class="control-group">
+              <button type="button" class="btn" id="btn-mic">Mic</button>
+              <button type="button" class="btn btn-danger" id="btn-hangup">Hang up (drop call)</button>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);align-self:center">DTMF 1=KN · 2=HI · 3=EN</span>
+          </div>
+        </div>
+
+        <!-- Right: Outcome + 72h Family Watch -->
+        <div class="right-stack">
+          <div class="outcome-card" id="outcome-card" aria-live="polite">
+            <div class="outcome-kicker" id="outcome-kicker">Live outcome</div>
+            <h2 class="outcome-headline" id="outcome-headline">Waiting for check…</h2>
+            <ul class="outcome-reasons" id="outcome-reasons">
+              <li>Answer the questions on the left phone to get one of exactly three outcomes.</li>
+            </ul>
+            <div class="outcome-footer" id="outcome-footer">Examiner + Referee both decide independently.</div>
+          </div>
+
+          <div class="surface-card">
+            <div class="watch-header">
+              <h2>72-Hour Family Watch</h2>
+              <span class="time-scale-note" id="sim-clock">TIME_SCALE = 720× (demo sped up)</span>
+            </div>
+
+            <div class="track-72" id="track-72" aria-label="Six family follow-up calls"></div>
+
+            <div class="watch-controls">
+              <button type="button" class="btn btn-lime" id="btn-answer-parent" disabled>Answer as parent</button>
+              <button type="button" class="btn" id="btn-skip-call" disabled>Skip to next call</button>
+            </div>
+
+            <div class="alert-banner hidden" id="coach-alert-banner" role="alert"></div>
+
+            <div class="parent-panel hidden" id="parent-panel">
+              <h3 id="parent-title">Parent call</h3>
+              <p id="parent-prompt" style="margin:0 0 10px;font-size:0.9rem"></p>
+              <div class="chips-row" id="parent-chips" style="margin-top:0"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Six-Agent Bus Panel -->
+      <div class="surface-card bus-section" id="bus-panel">
+        <div class="bus-top">
+          <h2>Live Six-Agent Bus</h2>
+          <div class="seal-stats">
+            <span id="bus-count">0 msgs</span>
+            <span id="bus-hash" style="color:var(--lime)">00000000000000…</span>
+            <span class="seal-badge" id="bus-seal">Seal checked: no entry has been changed</span>
+          </div>
+        </div>
+
+        <div class="agent-nodes" aria-label="Six agents on the Bus">
+          <div class="agent-node" data-agent="Line"><strong>Line</strong><span>heard · hangup</span></div>
+          <div class="agent-node" data-agent="Examiner"><strong>Examiner</strong><span>ask · skip · done</span></div>
+          <div class="agent-node" data-agent="Interpreter"><strong>Interpreter</strong><span>reading</span></div>
+          <div class="agent-node" data-agent="Referee"><strong>Referee</strong><span>sign · outcome</span></div>
+          <div class="agent-node" data-agent="Watcher"><strong>Watcher</strong><span>plan · alert · cancel</span></div>
+          <div class="agent-node" data-agent="Scribe"><strong>Scribe</strong><span>seal</span></div>
+        </div>
+
+        <div class="bus-bar" aria-hidden="true">
+          <div class="bus-pulse" id="bus-pulse"></div>
+        </div>
+
+        <div class="trace-wrap">
+          <table class="trace-table" aria-label="Live Bus trace log">
+            <thead>
+              <tr><th>Seq</th><th>Agent</th><th>Type</th><th>Payload / Fence</th><th>Hash</th></tr>
+            </thead>
+            <tbody id="trace-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. The moment -->
+    <section class="story-section" id="moment-section">
+      <h2>The moment</h2>
+      <p class="story-lead">
+        Saturday, 4:40 PM, a school match in Bengaluru. A 13-year-old goes down after a header, gets up and says he’s fine. The coach has one phone, twenty kids and no physio. Today he guesses. With Touchline, he dials one number, runs a structured check in Kannada, Hindi, or English, and hands the phone over.
+      </p>
+      <figure class="beat-figure">
+        <img src="./shots/01-moment.svg" alt="Saturday 4:40 PM Bengaluru header knock scenario comparison" />
+        <figcaption>Why voice by phone is necessary: hands are full, nobody installs an app mid-match, and parents prefer a call in their language over reading English.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 2. What happens on the call -->
+    <section class="story-section" id="call-section">
+      <h2>What happens on the call</h2>
+      <p class="story-lead">
+        Every spoken prompt is fixed text checked into <code>src/clinical/questions.js</code> — based on CDC HEADS UP, FIFA/WHO “Suspect and Protect” (2024), and the Maddocks orientation questions (1995). SCAT6 and CRT6 are not reproduced. Danger yes or unclear twice stops immediately at <strong>Call 108 now</strong>.
+      </p>
+      <figure class="beat-figure">
+        <img src="./shots/02-call.svg" alt="Five-part fixed call progression from danger signs to six symptoms" />
+        <figcaption>Five parts, twenty prompts, one retry on unclear speech. Any sign, wrong orientation answer, “don’t know”, or dropped call ends in REMOVE.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 3. The 72 hours after -->
+    <section class="story-section" id="after-section">
+      <h2>The 72 hours after</h2>
+      <p class="story-lead">
+        Concussion symptoms can appear up to 72 hours after a knock. Watcher plans six short calls in the parent’s language at: straight after, +3 hours, next morning 9 AM IST, +24 h, +48 h, and +72 h. A danger sign on any family call tells the parent to go to hospital now, sends a text alert to the coach, and cancels the rest of the calls.
+      </p>
+      <figure class="beat-figure">
+        <img src="./shots/03-72h.svg" alt="72-hour family call timeline with cancellation after a parent danger sign" />
+        <figcaption>Live demo compresses 72 hours at TIME_SCALE = 720 so judges can trigger a parent danger sign and watch cancellation in seconds.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 4. The record a doctor reads -->
+    <section class="story-section" id="record-section">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+        <h2 style="margin:0">The record a doctor reads</h2>
+        <button type="button" class="btn btn-lime no-print" id="btn-print-record">Print Doctor’s Record</button>
+      </div>
+      <p class="story-lead">
+        Scribe compiles every fixed question, the exact words heard, the reading (plus any red overruled AI attempt), the outcome, and the SHA-256 seal check. Phone fields are stripped before touching the Bus and scrubbed again on output.
+      </p>
+
+      <div class="record-sheet" id="doctor-record-body"></div>
+
+      <figure class="beat-figure no-print">
+        <img src="./shots/04-record.svg" alt="Doctor handoff record with zero phone numbers and SHA-256 seal" />
+        <figcaption>Printable via browser Print (`@media print` renders a crisp white clinical page) with zero phone numbers stored.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 5. How it works -->
+    <section class="story-section" id="how-section">
+      <h2>How it works</h2>
+      <p class="story-lead">
+        Zero runtime frameworks, Node 22 ESM. Six agents communicate strictly through one hash-chained <code>Bus</code> that enforces role permissions, payload shapes, heard-before-reading, and model fence rules — logging refused attempts into the sealed trace.
+      </p>
+      <figure class="beat-figure">
+        <img src="./shots/05-architecture.svg" alt="Six-agent Touchline architecture diagram around the sealed Bus" />
+        <figcaption>The browser demo bundles the exact same <code>relay.js</code>, agents, Bus, and Watcher using esbuild and pure-JS SHA-256 verified against Node’s <code>node:crypto</code>.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 6. Where the AI can't lie -->
+    <section class="story-section" id="fence-section">
+      <h2>Where the AI can’t lie</h2>
+      <p class="story-lead">
+        The optional model (<code>GEMINI_API_KEY</code> when present; otherwise rules-only offline) only parses messy speech. It never writes questions, never picks an outcome, and may never say “no” to a yes/no question or “correct” to an orientation question without heard evidence matching the coach or last-match fact. Toggle <strong>Test the fence</strong> above to watch a lying model get blocked live.
+      </p>
+      <figure class="beat-figure">
+        <img src="./shots/06-fence.svg" alt="Diagram showing the deterministic fence blocking a lying AI model" />
+        <figcaption>Referee decides again from a private mirror of final readings, and Examiner always takes the stricter of its own outcome and Referee’s.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 7. Evidence and limits -->
+    <section class="story-section" id="evidence-section">
+      <h2>Evidence and limits</h2>
+      <p class="story-lead">
+        Every number below is reproducible from this repo with <code>npm test</code> and <code>npm run eval</code>.
+      </p>
+
+      <div class="truth-labels" aria-label="Truth labels">
+        <span class="truth-label">Demo team is made up (synthetic data)</span>
+        <span class="truth-label">72 hours run sped up (TIME_SCALE = 720)</span>
+        <span class="truth-label">Eval labels are ours (not yet physio/doctor reviewed)</span>
+        <span class="truth-label">Not a medical device</span>
+        <span class="truth-label">Only a doctor clears a player</span>
+      </div>
+
+      <p id="eval-summary" style="font-family:var(--font-mono);font-size:0.82rem;color:var(--lime);margin:0 0 10px"></p>
+
+      <div class="data-table-wrap">
+        <table class="data-table" aria-label="12-scenario evaluation results">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Lang</th>
+              <th>Description</th>
+              <th>Expected</th>
+              <th>Rules-only</th>
+              <th>Lying model</th>
+            </tr>
+          </thead>
+          <tbody id="eval-table-body"></tbody>
+        </table>
+      </div>
+
+      <pre class="term-capture" id="terminal-capture">$ npm run build:static
+Built static bundle -&gt; dist/app.js (215595 bytes)
+
+$ npm test
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1950.290828
+
+$ npm run eval
+=== Touchline Eval (rules_only) ===
+Summary: 12/12 matches | 0 Referee/Examiner disagreements | 0 unsafe clears | 0 lies overruled
+
+=== Touchline Eval (lying_model) ===
+Summary: 12/12 matches | 0 Referee/Examiner disagreements | 0 unsafe clears | 12 lies overruled
+
+Note: Eval labels were authored by the Touchline builders for safety testing and have not yet been reviewed by a physiotherapist or sports doctor.</pre>
+
+      <figure class="beat-figure">
+        <img src="./shots/07-evidence.svg" alt="Summary of 35 tests, 0 unsafe clears, 400 fuzzed calls, 12/12 eval" />
+        <figcaption>Reproducible safety suite covering fuzzing, cross-script matching, Bus refusals, tamper detection, HMAC-SHA1/ticket WS relay, and headless jsdom click-through.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 8. Built in the window -->
+    <section class="story-section" id="window-section">
+      <h2>Built in the window</h2>
+      <div class="two-col-cards">
+        <div class="info-card">
+          <h3>GenHacks layer (built Dec 20)</h3>
+          <p>Fixed clinical content in EN/HI/KN, pure <code>decide(record)</code>, transliterated/phonetic Interpreter, ConversationRelay protocol engine, browser coach+parent simulator, 72h IST schedule, doctor’s printable record, static bundle, tests, and 12-scenario eval.</p>
+        </div>
+        <div class="info-card">
+          <h3>Zyrelyx layer (built Dec 20)</h3>
+          <p>Six-agent Bus with RBAC + shape checks + SHA-256 hash chaining, independent Referee mirror, sealed trace check (“Seal checked: no entry has been changed”), live animated agent panel, and the “Test the fence” lying-model switch.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. What's next -->
+    <section class="story-section" id="next-section">
+      <h2>What’s next</h2>
+      <p class="story-lead">
+        Each January event adds one real layer inside its own commit window — without rewriting the clinical engine or the safety fence.
+      </p>
+      <div class="two-col-cards">
+        <div class="info-card">
+          <h3>ContextCon (by 17 Jan)</h3>
+          <p>Meko as 28-day shared season memory across school and club coaches who never talk. A recent knock turns any new knock into REMOVE with “recent knock on record” cited on the doctor’s record.</p>
+        </div>
+        <div class="info-card">
+          <h3>Moss Bengaluru (13–19 Jan)</h3>
+          <p>Run the Interpreter’s optional LLM on Moss Inference with live time-to-first-token telemetry (&lt;200 ms target) inside the agent panel, falling back to rules automatically if slow.</p>
+        </div>
+        <div class="info-card">
+          <h3>Twilio Track 1 (by 25 Jan)</h3>
+          <p>Live Indian/global phone number wired to ConversationRelay with KN/HI/EN voices, outbound 72h family calls, coach SMS alerts, and a judge demo-team path that never calls a real parent.</p>
+        </div>
+      </div>
+      <figure class="beat-figure">
+        <img src="./shots/08-roadmap.svg" alt="Five-event roadmap from GenHacks through Twilio Track 1" />
+        <figcaption>MIT-licensed, zero runtime dependencies, public-safe static demo with no API keys in client code.</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

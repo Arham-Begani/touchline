@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280">
+  <rect width="960" height="280" fill="#060f0a"/>
+  <text x="48" y="48" fill="#c6f432" font-family="ui-monospace,monospace" font-size="13" letter-spacing="2">FIVE FIXED PARTS · 20 PROMPTS · NEVER LLM-GENERATED</text>
+  <g font-family="system-ui,sans-serif">
+    <rect x="48" y="80" width="162" height="148" rx="12" fill="#0d1e14" stroke="#ff4d42"/>
+    <text x="64" y="112" fill="#ff4d42" font-family="ui-monospace,monospace" font-size="12">PART 1 · COACH</text>
+    <text x="64" y="142" fill="#ffffff" font-size="17" font-weight="700">Danger signs</text>
+    <text x="64" y="170" fill="#a8bbb0" font-size="13">7 red flags. Yes or</text>
+    <text x="64" y="188" fill="#a8bbb0" font-size="13">unclear x2 = 108 now.</text>
+
+    <rect x="224" y="80" width="162" height="148" rx="12" fill="#0d1e14" stroke="rgba(198,244,50,0.35)"/>
+    <text x="240" y="112" fill="#c6f432" font-family="ui-monospace,monospace" font-size="12">PART 2 · COACH</text>
+    <text x="240" y="142" fill="#ffffff" font-size="17" font-weight="700">What you saw</text>
+    <text x="240" y="170" fill="#a8bbb0" font-size="13">Player name + 4</text>
+    <text x="240" y="188" fill="#a8bbb0" font-size="13">observed coach signs.</text>
+
+    <rect x="400" y="80" width="162" height="148" rx="12" fill="#0d1e14" stroke="rgba(198,244,50,0.35)"/>
+    <text x="416" y="112" fill="#c6f432" font-family="ui-monospace,monospace" font-size="12">PART 3 · COACH</text>
+    <text x="416" y="142" fill="#ffffff" font-size="17" font-weight="700">Ground truth</text>
+    <text x="416" y="170" fill="#a8bbb0" font-size="13">Venue, half, last</text>
+    <text x="416" y="188" fill="#a8bbb0" font-size="13">scorer → hand phone.</text>
+
+    <rect x="576" y="80" width="162" height="148" rx="12" fill="#0d1e14" stroke="rgba(255,182,39,0.45)"/>
+    <text x="592" y="112" fill="#ffb627" font-family="ui-monospace,monospace" font-size="12">PART 4 · PLAYER</text>
+    <text x="592" y="142" fill="#ffffff" font-size="17" font-weight="700">Maddocks 5</text>
+    <text x="592" y="170" fill="#a8bbb0" font-size="13">Compare against</text>
+    <text x="592" y="188" fill="#a8bbb0" font-size="13">coach + last week.</text>
+
+    <rect x="752" y="80" width="162" height="148" rx="12" fill="#0d1e14" stroke="rgba(255,182,39,0.45)"/>
+    <text x="768" y="112" fill="#ffb627" font-family="ui-monospace,monospace" font-size="12">PART 5 · PLAYER</text>
+    <text x="768" y="142" fill="#ffffff" font-size="17" font-weight="700">6 Symptoms</text>
+    <text x="768" y="170" fill="#a8bbb0" font-size="13">Any yes or unclear</text>
+    <text x="768" y="188" fill="#a8bbb0" font-size="13">after retry = REMOVE.</text>
+  </g>
+</svg>

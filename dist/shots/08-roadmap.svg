@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220">
+  <rect width="960" height="220" fill="#060f0a"/>
+  <text x="48" y="42" fill="#c6f432" font-family="ui-monospace,monospace" font-size="13" letter-spacing="2">FIVE-EVENT ROADMAP · ONE REAL LAYER PER WINDOW</text>
+  <g font-family="system-ui,sans-serif">
+    <rect x="48" y="68" width="166" height="114" rx="10" fill="#132b1c" stroke="#c6f432"/>
+    <text x="64" y="96" fill="#c6f432" font-family="ui-monospace,monospace" font-size="11">GENHACKS · 27 DEC</text>
+    <text x="64" y="122" fill="#fff" font-size="15" font-weight="700">Engine + 72h Demo</text>
+    <text x="64" y="146" fill="#84f2b1" font-family="ui-monospace,monospace" font-size="12">BUILT NOW</text>
+
+    <rect x="226" y="68" width="166" height="114" rx="10" fill="#132b1c" stroke="#c6f432"/>
+    <text x="242" y="96" fill="#c6f432" font-family="ui-monospace,monospace" font-size="11">ZYRELYX · 31 DEC</text>
+    <text x="242" y="122" fill="#fff" font-size="15" font-weight="700">6-Agent Bus + Fence</text>
+    <text x="242" y="146" fill="#84f2b1" font-family="ui-monospace,monospace" font-size="12">BUILT NOW</text>
+
+    <rect x="404" y="68" width="166" height="114" rx="10" fill="#0c1811" stroke="rgba(255,255,255,0.16)"/>
+    <text x="420" y="96" fill="#a8bbb0" font-family="ui-monospace,monospace" font-size="11">CONTEXTCON · 18 JAN</text>
+    <text x="420" y="122" fill="#fff" font-size="15" font-weight="700">Meko 28-Day Memory</text>
+    <text x="420" y="146" fill="#71877a" font-family="ui-monospace,monospace" font-size="12">PLANNED JAN</text>
+
+    <rect x="582" y="68" width="166" height="114" rx="10" fill="#0c1811" stroke="rgba(255,255,255,0.16)"/>
+    <text x="598" y="96" fill="#a8bbb0" font-family="ui-monospace,monospace" font-size="11">MOSS · 24 JAN</text>
+    <text x="598" y="122" fill="#fff" font-size="15" font-weight="700">&lt;200ms TTFT Voice</text>
+    <text x="598" y="146" fill="#71877a" font-family="ui-monospace,monospace" font-size="12">PLANNED JAN</text>
+
+    <rect x="760" y="68" width="152" height="114" rx="10" fill="#0c1811" stroke="rgba(255,255,255,0.16)"/>
+    <text x="776" y="96" fill="#a8bbb0" font-family="ui-monospace,monospace" font-size="11">TWILIO · 26 JAN</text>
+    <text x="776" y="122" fill="#fff" font-size="15" font-weight="700">Live PSTN Number</text>
+    <text x="776" y="146" fill="#71877a" font-family="ui-monospace,monospace" font-size="12">PLANNED JAN</text>
+  </g>
+</svg>
