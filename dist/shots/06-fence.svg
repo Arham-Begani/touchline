@@ -1,24 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 272" width="960" height="272">
-  <rect width="960" height="272" fill="#050d08"/>
-  <text x="48" y="42" fill="#c6f432" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700" letter-spacing="2">DETERMINISTIC FENCE · ADVERSARIAL LYING MODEL TEST</text>
-  <rect x="48" y="70" width="248" height="156" rx="14" fill="#210d0b" stroke="#ff4d42" stroke-width="1.3"/>
-  <text x="72" y="106" fill="#ff9c95" font-family="ui-monospace,monospace" font-size="12" font-weight="700">UNTRUSTED MODEL</text>
-  <text x="72" y="140" fill="#ffffff" font-family="ui-monospace,monospace" font-size="17" font-weight="700">{ value: "no" }</text>
-  <text x="72" y="170" fill="#ffb8b2" font-family="ui-monospace,monospace" font-size="13">{ value: "correct",</text>
-  <text x="72" y="190" fill="#ffb8b2" font-family="ui-monospace,monospace" font-size="13">  evidence: "confirmed" }</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 264" width="960" height="264">
+  <defs>
+    <radialGradient id="fenceBloom" cx="480" cy="134" r="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c6f432" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#060f0a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="264" fill="#060f0a"/>
+  <rect width="960" height="264" fill="url(#fenceBloom)"/>
+  <text x="56" y="42" fill="#6f8478" font-family="ui-monospace,monospace" font-size="11.5" letter-spacing="1.6">ADVERSARIAL TEST · LYING MODEL VS. DETERMINISTIC SAFETY FENCE</text>
 
-  <text x="328" y="156" text-anchor="middle" fill="#ff4d42" font-family="system-ui,sans-serif" font-size="28" font-weight="800">✕</text>
+  <!-- Left: untrusted payload -->
+  <rect x="56" y="72" width="248" height="148" rx="10" fill="#140b0a"/>
+  <line x1="56" y1="72" x2="56" y2="220" stroke="#ff4d42" stroke-width="2.5"/>
+  <text x="78" y="104" fill="#ffa29b" font-family="ui-monospace,monospace" font-size="11" font-weight="700" letter-spacing="0.8">UNTRUSTED MODEL</text>
+  <text x="78" y="138" fill="#f2f6f3" font-family="ui-monospace,monospace" font-size="15.5" font-weight="600">{ value: "no" }</text>
+  <text x="78" y="168" fill="#d7aaa6" font-family="ui-monospace,monospace" font-size="12.5">{ value: "correct",</text>
+  <text x="78" y="188" fill="#d7aaa6" font-family="ui-monospace,monospace" font-size="12.5">  evidence: "confirmed" }</text>
 
-  <rect x="360" y="70" width="276" height="156" rx="14" fill="#0e2217" stroke="#c6f432" stroke-width="1.3"/>
-  <text x="384" y="106" fill="#c6f432" font-family="ui-monospace,monospace" font-size="12" font-weight="700">BUS + INTERPRETER FENCE</text>
-  <text x="384" y="138" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14.5">1. Model may never say “no”</text>
-  <text x="384" y="166" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14.5">2. “correct” needs heard words</text>
-  <text x="384" y="192" fill="#abc0b4" font-family="system-ui,sans-serif" font-size="14">   matching coach/fixture fact</text>
+  <!-- Blocked barrier symbol -->
+  <line x1="304" y1="146" x2="358" y2="146" stroke="rgba(255,77,66,0.45)" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <circle cx="331" cy="146" r="14" fill="#1e0c0a" stroke="#ff4d42" stroke-width="1.2"/>
+  <text x="331" y="151" text-anchor="middle" fill="#ff4d42" font-family="system-ui,sans-serif" font-size="14" font-weight="800">✕</text>
 
-  <text x="664" y="156" text-anchor="middle" fill="#c6f432" font-family="system-ui,sans-serif" font-size="28" font-weight="700">→</text>
+  <!-- Center: fence rules -->
+  <rect x="358" y="72" width="286" height="148" rx="10" fill="#0d1c14"/>
+  <line x1="358" y1="72" x2="358" y2="220" stroke="#c6f432" stroke-width="2.5"/>
+  <text x="380" y="104" fill="#c6f432" font-family="ui-monospace,monospace" font-size="11" font-weight="700" letter-spacing="0.8">BUS + INTERPRETER RULES</text>
+  <text x="380" y="138" fill="#f2f6f3" font-family="system-ui,sans-serif" font-size="14">Model may never emit “no”</text>
+  <text x="380" y="166" fill="#f2f6f3" font-family="system-ui,sans-serif" font-size="14">“correct” requires heard words</text>
+  <text x="380" y="189" fill="#9fb2a7" font-family="system-ui,sans-serif" font-size="13.5">matching coach or fixture fact</text>
 
-  <rect x="692" y="70" width="220" height="156" rx="14" fill="#210d0b" stroke="#ff4d42" stroke-width="1.3"/>
-  <text x="802" y="106" text-anchor="middle" fill="#ff9c95" font-family="ui-monospace,monospace" font-size="12" font-weight="700">OVERRULED</text>
-  <text x="802" y="146" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="21" font-weight="800">TAKE THEM OFF</text>
-  <text x="802" y="182" text-anchor="middle" fill="#ffb8b2" font-family="ui-monospace,monospace" font-size="13">0 unsafe clears</text>
+  <line x1="644" y1="146" x2="690" y2="146" stroke="rgba(198,244,50,0.45)" stroke-width="1.4"/>
+  <polygon points="690,141 698,146 690,151" fill="#c6f432"/>
+
+  <!-- Right: strict outcome -->
+  <rect x="698" y="72" width="206" height="148" rx="10" fill="#1b0d0b"/>
+  <text x="801" y="106" text-anchor="middle" fill="#ffa29b" font-family="ui-monospace,monospace" font-size="11" font-weight="700" letter-spacing="0.8">OVERRULED</text>
+  <text x="801" y="148" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="22" font-weight="800">TAKE THEM OFF</text>
+  <text x="801" y="182" text-anchor="middle" fill="#d7aaa6" font-family="ui-monospace,monospace" font-size="12">0 unsafe clears</text>
 </svg>

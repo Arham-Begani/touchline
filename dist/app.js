@@ -3985,7 +3985,6 @@
     callTimerInterval: null,
     callStartedAt: null,
     autoPlayTimer: null,
-    voiceAnimTimer: null,
     simStartedAt: null,
     simElapsedRealMs: 0,
     activeParentCall: null,
@@ -3996,6 +3995,12 @@
     lastAskedSpeaker: "coach",
     handoffShown: false,
     lastCallerBubble: null,
+    waveMode: "idle",
+    waveAmp: 0.14,
+    waveTargetAmp: 0.14,
+    wavePhase: 0,
+    waveModeTimer: null,
+    waveRafId: null,
     agentCounts: {
       Line: 0,
       Examiner: 0,
@@ -4020,14 +4025,153 @@
   function escapeHtml(str) {
     return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function pulseVoiceBars(durationMs = 950) {
-    const bars = $("voice-bars");
-    if (!bars) return;
-    bars.classList.add("speaking");
-    if (state.voiceAnimTimer) window.clearTimeout(state.voiceAnimTimer);
-    state.voiceAnimTimer = window.setTimeout(() => {
-      bars.classList.remove("speaking");
-    }, durationMs);
+  function prefersReducedMotion() {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+    try {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+      return false;
+    }
+  }
+  function renderWaveFrame() {
+    const pathEl = $("voice-wave-path");
+    const echoEl = $("voice-wave-path-echo");
+    if (!pathEl || !echoEl) return;
+    const width = 480;
+    const mid = 20;
+    const samples = 56;
+    state.waveAmp += (state.waveTargetAmp - state.waveAmp) * 0.12;
+    const speed = state.waveMode === "fence" ? 0.36 : state.waveMode === "idle" ? 0.055 : 0.19;
+    state.wavePhase += speed;
+    let d1 = "";
+    let d2 = "";
+    for (let i = 0; i <= samples; i++) {
+      const t = i / samples;
+      const x = t * width;
+      const env = Math.sin(Math.PI * t);
+      const freq1 = state.waveMode === "fence" ? 22 : state.waveMode === "caller" ? 14 : 9.5;
+      const freq2 = state.waveMode === "fence" ? 37 : 19;
+      const y1 = mid + env * state.waveAmp * 16 * (0.68 * Math.sin(t * freq1 - state.wavePhase) + 0.32 * Math.sin(t * freq2 + state.wavePhase * 1.4));
+      const y2 = mid + env * state.waveAmp * 12 * (0.62 * Math.sin(t * (freq1 - 1.5) - state.wavePhase * 0.8 + 1.1) + 0.38 * Math.cos(t * 13 - state.wavePhase * 1.2));
+      const cmd = i === 0 ? "M" : "L";
+      d1 += `${cmd}${x.toFixed(1)} ${y1.toFixed(1)} `;
+      d2 += `${cmd}${x.toFixed(1)} ${y2.toFixed(1)} `;
+    }
+    pathEl.setAttribute("d", d1.trim());
+    echoEl.setAttribute("d", d2.trim());
+  }
+  function startWaveLoop() {
+    if (typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") return;
+    if (prefersReducedMotion()) {
+      renderWaveFrame();
+      return;
+    }
+    if (state.waveRafId) return;
+    const tick = () => {
+      renderWaveFrame();
+      state.waveRafId = window.requestAnimationFrame(tick);
+    };
+    state.waveRafId = window.requestAnimationFrame(tick);
+  }
+  function stopWaveLoop() {
+    if (state.waveRafId && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+      window.cancelAnimationFrame(state.waveRafId);
+      state.waveRafId = null;
+    }
+  }
+  function setWaveMode(mode, durationMs = 950) {
+    const stage = $("wave-stage");
+    state.waveMode = mode;
+    state.waveTargetAmp = mode === "fence" ? 0.96 : mode === "line" ? 0.78 : mode === "caller" ? 0.62 : 0.14;
+    if (stage) {
+      stage.classList.remove("mode-idle", "mode-line", "mode-caller", "mode-fence");
+      stage.classList.add(`mode-${mode}`);
+    }
+    if (state.waveModeTimer) window.clearTimeout(state.waveModeTimer);
+    if (mode !== "idle") {
+      state.waveModeTimer = window.setTimeout(() => {
+        state.waveMode = "idle";
+        state.waveTargetAmp = 0.14;
+        if (stage) {
+          stage.classList.remove("mode-line", "mode-caller", "mode-fence");
+          stage.classList.add("mode-idle");
+        }
+      }, durationMs);
+    }
+  }
+  function updateGlider(containerId, gliderId, activeSelector) {
+    const container = $(containerId);
+    const glider = $(gliderId);
+    if (!container || !glider) return;
+    const active = container.querySelector(activeSelector);
+    if (!active || !active.offsetWidth) {
+      container.classList.remove("has-glider");
+      return;
+    }
+    container.classList.add("has-glider");
+    glider.style.width = `${active.offsetWidth}px`;
+    glider.style.transform = `translateX(${active.offsetLeft - 3}px)`;
+  }
+  function syncAllGliders() {
+    updateGlider("lang-segmented", "lang-glider", ".lang-btn.active");
+    updateGlider("filter-tabs", "filter-glider", ".filter-tab.active");
+  }
+  function setupCursorSheen() {
+    if (typeof document === "undefined" || prefersReducedMotion()) return;
+    const surfaces = document.querySelectorAll(".spot-surface");
+    for (const el of surfaces) {
+      el.addEventListener(
+        "pointermove",
+        (ev) => {
+          const rect = el.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = (ev.clientX - rect.left) / rect.width * 100;
+          const y = (ev.clientY - rect.top) / rect.height * 100;
+          el.style.setProperty("--spot-x", `${x.toFixed(1)}%`);
+          el.style.setProperty("--spot-y", `${y.toFixed(1)}%`);
+        },
+        { passive: true }
+      );
+    }
+  }
+  function setupScrollChoreography() {
+    const reveals = document.querySelectorAll(".reveal-on-scroll");
+    const navLinks = [...document.querySelectorAll(".window-nav a")];
+    if (typeof window === "undefined" || typeof window.IntersectionObserver !== "function" || prefersReducedMotion()) {
+      for (const el of reveals) el.classList.add("is-visible");
+      return;
+    }
+    const revealObs = new window.IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            revealObs.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+    );
+    for (const el of reveals) revealObs.observe(el);
+    const spyTargets = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    if (spyTargets.length > 0) {
+      const updateActiveNav = () => {
+        let current = `#${spyTargets[0].id}`;
+        for (const el of spyTargets) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 140) {
+            current = `#${el.id}`;
+          }
+        }
+        const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48;
+        if (nearBottom) current = `#${spyTargets[spyTargets.length - 1].id}`;
+        for (const a of navLinks) {
+          a.classList.toggle("is-active", a.getAttribute("href") === current);
+        }
+      };
+      window.addEventListener("scroll", updateActiveNav, { passive: true });
+      updateActiveNav();
+    }
   }
   function speakIfEnabled(text, langCode) {
     if (!state.ttsEnabled) return;
@@ -4078,6 +4222,10 @@
       window.clearInterval(state.autoPlayTimer);
       state.autoPlayTimer = null;
     }
+  }
+  function setHandsetFinished(isFinished) {
+    const shell = $("handset-shell");
+    if (shell) shell.classList.toggle("is-finished", Boolean(isFinished));
   }
   function updateSpeakerPill(speaker, finished = false) {
     const pill = $("speaker-pill");
@@ -4222,6 +4370,7 @@
     if (isOver) {
       tone = "overruled";
       text = `\u2715 OVERRULED \xB7 kept '${r.value}'`;
+      setWaveMode("fence", 1200);
     } else if (r.value === "no" || r.value === "correct") {
       tone = "ok";
       text = `\u2713 ${r.value.toUpperCase()} \xB7 ${r.source}`;
@@ -4295,12 +4444,18 @@
   }
   function flashAgent(agentName, isRed = false) {
     const node = document.querySelector(`.agent-node[data-agent="${agentName}"]`);
+    const wire = document.querySelector(`.wire-line[data-wire="${agentName}"]`);
     const pulse = $("bus-pulse");
     if (node) {
       node.classList.remove("flash", "flash-red");
       void node.offsetWidth;
       node.classList.add(isRed ? "flash-red" : "flash");
       window.setTimeout(() => node.classList.remove("flash", "flash-red"), 520);
+    }
+    if (wire) {
+      wire.classList.remove("active", "active-red");
+      wire.classList.add(isRed ? "active-red" : "active");
+      window.setTimeout(() => wire.classList.remove("active", "active-red"), 520);
     }
     if (pulse) {
       pulse.classList.remove("run", "run-red");
@@ -4382,7 +4537,7 @@
         quoteEl.textContent = "";
         quoteEl.classList.add("hidden");
       }
-      reasonsList.innerHTML = "<li>Answer the questions on the left phone to get one of exactly three outcomes.</li>";
+      reasonsList.innerHTML = '<li style="--i:0">Answer the questions on the left phone to get one of exactly three outcomes.</li>';
       footer.textContent = "Examiner + Referee both decide independently.";
       return;
     }
@@ -4405,11 +4560,12 @@
       quoteEl.classList.toggle("hidden", !done.spoken);
     }
     reasonsList.innerHTML = "";
-    for (const r of done.reasons) {
+    done.reasons.forEach((r, idx) => {
       const li = document.createElement("li");
+      li.style.setProperty("--i", String(idx));
       li.textContent = r;
       reasonsList.appendChild(li);
-    }
+    });
     const refNote = done.disagreement ? `Stricter taken (Examiner: ${done.examinerOutcome}, Referee: ${done.refereeOutcome})` : `Referee agreed: ${done.refereeOutcome}`;
     footer.innerHTML = `<span>${escapeHtml(refNote)}</span><a href="#record-section" class="btn btn-sm">View Doctor's Record</a>`;
   }
@@ -4423,6 +4579,7 @@
     const alerts = state.session.watcher.getAlerts();
     track.innerHTML = "";
     if (schedule.length === 0) {
+      track.style.setProperty("--track-progress", "0%");
       track.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:0.84rem;padding:8px 0">Six IST family check-in calls appear here as soon as the touchline check finishes.</div>';
       if (answerBtn) answerBtn.disabled = true;
       if (skipBtn) skipBtn.disabled = true;
@@ -4431,11 +4588,18 @@
     }
     let ringingCall = null;
     let hasPending = false;
+    let reachedIdx = 0;
     schedule.forEach((call, idx) => {
-      if (call.state === "ringing") ringingCall = call;
+      if (call.state === "ringing") {
+        ringingCall = call;
+        reachedIdx = Math.max(reachedIdx, idx);
+      }
+      if (call.state === "green" || call.state === "amber" || call.state === "red") {
+        reachedIdx = Math.max(reachedIdx, idx);
+      }
       if (call.state === "pending") hasPending = true;
       const item = document.createElement("div");
-      item.className = "track-dot-item";
+      item.className = `track-dot-item${call.state === "cancelled" ? " is-cancelled" : ""}`;
       const dot = document.createElement("div");
       dot.className = `dot-node ${call.state}`;
       dot.title = `${call.label} \u2014 ${call.formattedIst} (${call.state})`;
@@ -4456,6 +4620,8 @@
       item.appendChild(tm);
       track.appendChild(item);
     });
+    const progressPct = schedule.length > 1 ? Math.round(reachedIdx / (schedule.length - 1) * 84) : 0;
+    track.style.setProperty("--track-progress", `${progressPct}%`);
     if (answerBtn) {
       answerBtn.disabled = !ringingCall;
       answerBtn.textContent = ringingCall ? `Answer as parent (${ringingCall.label} \xB7 ${ringingCall.lang.toUpperCase()})` : "Answer as parent";
@@ -4580,6 +4746,7 @@
       status: res.status,
       reasons: res.reasons
     });
+    if (res.status === "red") setWaveMode("fence", 1300);
     const promptEl = $("parent-prompt");
     const chipsEl = $("parent-chips");
     if (promptEl) promptEl.textContent = FAMILY_OUTCOME_SCRIPTS[res.status][lang];
@@ -4608,7 +4775,7 @@
     state.latestRecord = rec;
     const rowsHtml = rec.rows.map((row) => {
       const overruleHtml = row.overruled ? `<div class="overrule-callout">OVERRULED: ${escapeHtml(row.overruled)}</div>` : "";
-      return `<tr><td><strong>${escapeHtml(row.label)}</strong><br><span style="color:var(--text-muted);font-size:0.74rem">${escapeHtml(row.speaker)} \xB7 attempt ${row.attempt}</span></td><td>${escapeHtml(row.questionText)}</td><td>\u201C${escapeHtml(row.exactWordsHeard)}\u201D</td><td><span class="read-pill ${readingPillClass(row.reading)}">${escapeHtml(row.reading)}</span> <span style="color:var(--text-muted);font-size:0.72rem">${escapeHtml(row.source)}</span>${overruleHtml}</td></tr>`;
+      return `<tr><td><strong>${escapeHtml(row.label)}</strong><br><span class="record-speaker-sub">${escapeHtml(row.speaker)} \xB7 attempt ${row.attempt}</span></td><td>${escapeHtml(row.questionText)}</td><td>\u201C${escapeHtml(row.exactWordsHeard)}\u201D</td><td><span class="read-pill ${readingPillClass(row.reading)}">${escapeHtml(row.reading)}</span> <span class="record-source-sub">${escapeHtml(row.source)}</span>${overruleHtml}</td></tr>`;
     }).join("");
     const followHtml = rec.familySchedule.map(
       (c) => `<tr><td>${escapeHtml(c.label)}</td><td>${escapeHtml(c.formattedIst)}</td><td>${escapeHtml(c.lang.toUpperCase())}</td><td><span class="read-pill ${c.state === "green" ? "good" : c.state === "red" ? "bad" : c.state === "amber" ? "warn" : ""}">${escapeHtml(c.state)}</span></td></tr>`
@@ -4620,15 +4787,15 @@
     </div>
     <div class="record-head">
       <div>
-        <div style="font-family:var(--font-mono);font-size:0.76rem;color:var(--lime)">${escapeHtml(rec.recordId)} \xB7 ${escapeHtml(rec.teamName)}</div>
-        <h3 style="margin:4px 0 0;font-family:var(--font-display);font-size:1.35rem">Outcome: ${escapeHtml(rec.outcome)}</h3>
-        <div style="font-size:0.84rem;color:var(--text-secondary)">Generated ${escapeHtml(rec.generatedAt)} \xB7 Zero phone numbers recorded</div>
+        <div class="record-id-line">${escapeHtml(rec.recordId)} \xB7 ${escapeHtml(rec.teamName)}</div>
+        <h3 class="record-outcome-title">Outcome: ${escapeHtml(rec.outcome)}</h3>
+        <div class="record-subline">Generated ${escapeHtml(rec.generatedAt)} \xB7 Zero phone numbers recorded</div>
       </div>
       <div style="text-align:right">
         <div class="seal-badge ${rec.seal.verified ? "" : "broken"}">${escapeHtml(rec.seal.statusText)}</div>
         <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px">
-          <span class="tabular" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted)">head: ${escapeHtml(rec.seal.headHash.slice(0, 20))}\u2026 (${rec.seal.entryCount} entries)</span>
-          <button type="button" class="btn btn-sm no-print" id="btn-copy-hash">Copy hash</button>
+          <span class="record-hash-meta tabular">head: ${escapeHtml(rec.seal.headHash.slice(0, 20))}\u2026 (${rec.seal.entryCount} entries)</span>
+          <button type="button" class="btn btn-sm record-copy-btn no-print" id="btn-copy-hash">Copy hash</button>
         </div>
       </div>
     </div>
@@ -4640,17 +4807,17 @@
       <div><dt>AI Lies Overruled</dt><dd class="tabular">${rec.overruledCount}</dd></div>
     </dl>
 
-    <div class="data-table-wrap">
+    <div class="record-table-wrap">
       <table class="data-table">
         <thead><tr><th>Check Item</th><th>Fixed Question Asked</th><th>Exact Words Heard</th><th>Reading &amp; Fence</th></tr></thead>
-        <tbody>${rowsHtml || '<tr><td colspan="4" style="color:var(--text-muted)">Complete a check above to populate this record.</td></tr>'}</tbody>
+        <tbody>${rowsHtml || '<tr><td colspan="4" class="record-speaker-sub">Complete a check above to populate this record.</td></tr>'}</tbody>
       </table>
     </div>
 
-    ${followHtml ? `<h4 style="margin:18px 0 6px;font-family:var(--font-display)">72-Hour Family Watch Log</h4>
-           <div class="data-table-wrap"><table class="data-table tabular"><thead><tr><th>Slot</th><th>Time (IST)</th><th>Lang</th><th>Status</th></tr></thead><tbody>${followHtml}</tbody></table></div>` : ""}
+    ${followHtml ? `<h4 class="record-follow-heading">72-Hour Family Watch Log</h4>
+           <div class="record-table-wrap"><table class="data-table tabular"><thead><tr><th>Slot</th><th>Time (IST)</th><th>Lang</th><th>Status</th></tr></thead><tbody>${followHtml}</tbody></table></div>` : ""}
 
-    <p style="margin:14px 0 0;font-size:0.78rem;color:var(--text-muted)">
+    <p class="record-disclaimer">
       ${rec.disclaimers.map(escapeHtml).join(" \xB7 ")}
     </p>
   `;
@@ -4700,6 +4867,7 @@
     state.parentSession = null;
     state.handoffShown = false;
     state.lastCallerBubble = null;
+    setHandsetFinished(false);
     const parentPanel = $("parent-panel");
     if (parentPanel) parentPanel.classList.add("hidden");
     const feed = $("chat-feed");
@@ -4721,7 +4889,7 @@
         if (msg.type === "text") {
           const metaLabel = state.lastAskedSpeaker === "player" ? "Touchline \u2192 Player" : "Touchline \u2192 Coach";
           appendChatBubble("line", { meta: metaLabel, text: msg.token });
-          pulseVoiceBars(900);
+          setWaveMode("line", 900);
           speakIfEnabled(msg.token, state.lang);
         } else if (msg.type === "end") {
           appendChatBubble("sys", { text: "Handoff sealed \xB7 SHA-256 record written" });
@@ -4769,6 +4937,7 @@
     });
     state.session.bus.on("seal", () => {
       stopCallTimer();
+      setHandsetFinished(true);
       updateSpeakerPill("coach", true);
       renderProgress(5, true);
       renderOutcomeCard(state.session.examiner.getLastOutcome());
@@ -4790,6 +4959,7 @@
     if (sendBtn) sendBtn.disabled = false;
     const hangupBtn = $("btn-hangup");
     if (hangupBtn) hangupBtn.disabled = false;
+    syncAllGliders();
   }
   function submitCallerAnswer(text) {
     if (!state.relay || !state.session || state.session.examiner.isFinished()) return;
@@ -4799,7 +4969,7 @@
       meta: q?.speaker === "player" ? "Player" : "Coach",
       text: trimmed || "[silence]"
     });
-    pulseVoiceBars(650);
+    setWaveMode("caller", 650);
     state.relay.receive({
       type: "prompt",
       voicePrompt: trimmed,
@@ -4824,6 +4994,7 @@
     for (const btn of document.querySelectorAll(".lang-btn")) {
       btn.classList.toggle("active", btn.dataset.lang === state.lang);
     }
+    syncAllGliders();
     const dtmfMap = { kn: "1", hi: "2", en: "3" };
     if (state.relay && state.session && !state.session.examiner.isFinished()) {
       state.relay.receive({ type: "dtmf", digit: dtmfMap[state.lang] || "3" });
@@ -4985,6 +5156,7 @@
         filterAll.setAttribute("aria-selected", "true");
         filterFence.classList.remove("active");
         filterFence.setAttribute("aria-selected", "false");
+        syncAllGliders();
       });
       filterFence.addEventListener("click", () => {
         traceWrap.classList.add("only-fence");
@@ -4992,11 +5164,21 @@
         filterFence.setAttribute("aria-selected", "true");
         filterAll.classList.remove("active");
         filterAll.setAttribute("aria-selected", "false");
+        syncAllGliders();
       });
     }
     setupMicButton();
+    setupCursorSheen();
+    setupScrollChoreography();
     renderEvalTable();
     startNewCall();
+    renderWaveFrame();
+    startWaveLoop();
+    if (typeof window !== "undefined") {
+      window.addEventListener("resize", syncAllGliders, { passive: true });
+      window.addEventListener("pagehide", stopWaveLoop);
+      window.setTimeout(syncAllGliders, 60);
+    }
   }
   var booted = false;
   function boot() {
